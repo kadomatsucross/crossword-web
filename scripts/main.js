@@ -2,13 +2,28 @@ window.PuzzleTypes = window.PuzzleTypes || {};
 window.puzzles = window.puzzles || [];
 
 const categories = [
-  { id: "1.small", name: "小規模クロスワード" },
-  { id: "2.medium", name: "中規模クロスワード" },
-  { id: "3.large", name: "大規模クロスワード" },
-  { id: "4.cube", name: "立体クロスワード" },
-  { id: "5.gimmick", name: "ギミッククロスワード" },
-  { id: "6.english", name: "英語クロスワード" }
+  { id: "1.small", name: "小規模クロスワード", icon: "🌱", tone: "tone-green" },
+  { id: "2.medium", name: "中規模クロスワード", icon: "🌿", tone: "tone-blue" },
+  { id: "3.large", name: "大規模クロスワード", icon: "🌳", tone: "tone-purple" },
+  { id: "4.cube", name: "立体クロスワード", icon: "🧊", tone: "tone-cyan" },
+  { id: "5.gimmick", name: "ギミッククロスワード", icon: "🎲", tone: "tone-pink" },
+  { id: "6.english", name: "英語クロスワード", icon: "🔤", tone: "tone-orange" }
 ];
+
+function getCategoryById(categoryId) {
+  return categories.find(function(category) {
+    return category.id === categoryId;
+  });
+}
+
+function createSelectionIcon(category) {
+  const icon = document.createElement("span");
+  icon.className =
+    "selection-icon " + (category ? category.tone : "");
+  icon.textContent = category ? category.icon : "🧩";
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
+}
 
 const puzzleTitle = document.getElementById("puzzleTitle");
 const crossword = document.getElementById("crossword");
@@ -78,7 +93,13 @@ function initializeSearchPage() {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "selection-button";
-      button.textContent = category.name;
+
+      button.appendChild(createSelectionIcon(category));
+
+      const label = document.createElement("span");
+      label.className = "selection-text";
+      label.textContent = category.name;
+      button.appendChild(label);
 
       button.addEventListener("click", function() {
         showCategoryPuzzles(category);
@@ -143,7 +164,15 @@ function renderPuzzleList(targetPuzzles, listElement, options) {
   targetPuzzles.forEach(function(puzzle) {
     const link = document.createElement("a");
     link.className = "selection-button puzzle-link";
-    link.textContent = puzzle.title;
+
+    link.appendChild(
+      createSelectionIcon(getCategoryById(puzzle.category))
+    );
+
+    const label = document.createElement("span");
+    label.className = "selection-text";
+    label.textContent = puzzle.title;
+    link.appendChild(label);
 
     const url = new URL(
       `play/${puzzle.id}.html`,

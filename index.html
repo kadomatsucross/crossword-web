@@ -7,24 +7,33 @@
   <title>クロスワードWeb</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=20260704-3">
+  <link rel="stylesheet" href="style.css?v=20260704-4">
 </head>
 <body data-page="home">
   <main class="page-shell home-page">
     <div class="hero">
+      <div class="hero-tiles" aria-hidden="true">
+        <span class="hero-tile t1">ク</span>
+        <span class="hero-tile t2">ロ</span>
+        <span class="hero-tile t3">ス</span>
+        <span class="hero-tile t4">ワ</span>
+        <span class="hero-tile t5">ー</span>
+        <span class="hero-tile t6">ド</span>
+      </div>
+
       <img class="hero-icon" src="icon.svg" alt="">
       <h1>クロスワードWeb</h1>
       <p class="hero-tagline">かどまつのクロスワード置き場</p>
     </div>
 
     <div class="home-menu">
-      <a class="home-menu-button" href="search.html?mode=all">
+      <a class="home-menu-button menu-all" href="search.html?mode=all">
         <span class="home-menu-icon" aria-hidden="true">📋</span>
         <span class="home-menu-label">一覧から探す</span>
         <span class="home-menu-sub">すべての問題を順番に</span>
       </a>
 
-      <a class="home-menu-button" href="search.html?mode=category">
+      <a class="home-menu-button menu-category" href="search.html?mode=category">
         <span class="home-menu-icon" aria-hidden="true">🗂️</span>
         <span class="home-menu-label">カテゴリから探す</span>
         <span class="home-menu-sub">サイズやギミックで選ぶ</span>
