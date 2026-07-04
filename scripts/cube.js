@@ -373,11 +373,6 @@ window.PuzzleTypes = window.PuzzleTypes || {};
           wrapper.appendChild(keyLabel);
         }
 
-        const coordLabel = document.createElement("span");
-        coordLabel.className = "cell-coord";
-        coordLabel.textContent = coordKey(cell);
-        wrapper.appendChild(coordLabel);
-
         const input = document.createElement("input");
         input.className = "cell";
         input.readOnly = true;
