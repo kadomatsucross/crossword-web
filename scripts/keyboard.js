@@ -23,12 +23,56 @@
     ["オ", "コ", "ソ", "ト", "ノ", "ホ", "モ", "", "ロ", ""]
   ];
 
+  /* 物理キーボード用ローマ字→カタカナ変換表 */
+  const ROMAJI_TABLE = {
+    a: "ア", i: "イ", u: "ウ", e: "エ", o: "オ",
+    ka: "カ", ki: "キ", ku: "ク", ke: "ケ", ko: "コ",
+    sa: "サ", si: "シ", shi: "シ", su: "ス", se: "セ", so: "ソ",
+    ta: "タ", ti: "チ", chi: "チ", tu: "ツ", tsu: "ツ",
+    te: "テ", to: "ト",
+    na: "ナ", ni: "ニ", nu: "ヌ", ne: "ネ", no: "ノ",
+    ha: "ハ", hi: "ヒ", hu: "フ", fu: "フ", he: "ヘ", ho: "ホ",
+    ma: "マ", mi: "ミ", mu: "ム", me: "メ", mo: "モ",
+    ya: "ヤ", yu: "ユ", yo: "ヨ",
+    ra: "ラ", ri: "リ", ru: "ル", re: "レ", ro: "ロ",
+    wa: "ワ", wo: "ヲ", nn: "ン",
+    ga: "ガ", gi: "ギ", gu: "グ", ge: "ゲ", go: "ゴ",
+    za: "ザ", zi: "ジ", ji: "ジ", zu: "ズ", ze: "ゼ", zo: "ゾ",
+    da: "ダ", di: "ヂ", du: "ヅ", de: "デ", do: "ド",
+    ba: "バ", bi: "ビ", bu: "ブ", be: "ベ", bo: "ボ",
+    pa: "パ", pi: "ピ", pu: "プ", pe: "ペ", po: "ポ",
+    vu: "ヴ",
+    kya: "キャ", kyu: "キュ", kyo: "キョ",
+    sha: "シャ", shu: "シュ", sho: "ショ",
+    sya: "シャ", syu: "シュ", syo: "ショ",
+    cha: "チャ", chu: "チュ", cho: "チョ",
+    tya: "チャ", tyu: "チュ", tyo: "チョ",
+    nya: "ニャ", nyu: "ニュ", nyo: "ニョ",
+    hya: "ヒャ", hyu: "ヒュ", hyo: "ヒョ",
+    mya: "ミャ", myu: "ミュ", myo: "ミョ",
+    rya: "リャ", ryu: "リュ", ryo: "リョ",
+    gya: "ギャ", gyu: "ギュ", gyo: "ギョ",
+    ja: "ジャ", ju: "ジュ", jo: "ジョ",
+    jya: "ジャ", jyu: "ジュ", jyo: "ジョ",
+    zya: "ジャ", zyu: "ジュ", zyo: "ジョ",
+    bya: "ビャ", byu: "ビュ", byo: "ビョ",
+    pya: "ピャ", pyu: "ピュ", pyo: "ピョ",
+    fa: "ファ", fi: "フィ", fe: "フェ", fo: "フォ",
+    va: "ヴァ", vi: "ヴィ", ve: "ヴェ", vo: "ヴォ",
+    la: "ァ", li: "ィ", lu: "ゥ", le: "ェ", lo: "ォ",
+    xa: "ァ", xi: "ィ", xu: "ゥ", xe: "ェ", xo: "ォ",
+    lya: "ャ", lyu: "ュ", lyo: "ョ",
+    xya: "ャ", xyu: "ュ", xyo: "ョ",
+    ltu: "ッ", xtu: "ッ", ltsu: "ッ"
+  };
+
   let handlers = {};
   let initialized = false;
   let activeFlickKey = null;
   let flickStartX = 0;
   let flickStartY = 0;
   let flickPreview = null;
+  let romajiBuffer = "";
 
   function initialize() {
     if (initialized) return;
@@ -56,11 +100,7 @@
       });
     }
 
-    document.addEventListener("keydown", function(event) {
-      if (event.key === "Escape") {
-        hide();
-      }
-    });
+    document.addEventListener("keydown", handlePhysicalKey);
 
     render();
     hide();
@@ -93,6 +133,7 @@
     }
 
     document.body.classList.remove("keyboard-open");
+    romajiBuffer = "";
     hideFlickPreview();
   }
 
@@ -367,6 +408,141 @@
     if (typeof handlers[name] === "function") {
       handlers[name](value);
     }
+  }
+
+  /* ===== 物理キーボード（ローマ字）入力 ===== */
+
+  function handlePhysicalKey(event) {
+    if (event.key === "Escape") {
+      hide();
+      return;
+    }
+
+    const panel = document.getElementById("keyboardPanel");
+    if (!panel || panel.classList.contains("hidden")) return;
+
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    /* メモ欄などへの通常入力は妨げない */
+    const target = event.target;
+    if (
+      target &&
+      (target.tagName === "TEXTAREA" ||
+        (target.tagName === "INPUT" &&
+          !target.classList.contains("cell") &&
+          !target.classList.contains("final-word-input")))
+    ) {
+      return;
+    }
+
+    const key = event.key;
+
+    if (key === "Backspace") {
+      event.preventDefault();
+
+      if (romajiBuffer) {
+        romajiBuffer = romajiBuffer.slice(0, -1);
+      } else {
+        callHandler("delete");
+      }
+      return;
+    }
+
+    if (key === "Delete") {
+      event.preventDefault();
+      romajiBuffer = "";
+      callHandler("delete");
+      return;
+    }
+
+    if (key === "ArrowLeft" || key === "ArrowUp") {
+      event.preventDefault();
+      flushPendingN();
+      callHandler("previous");
+      return;
+    }
+
+    if (key === "ArrowRight" || key === "ArrowDown") {
+      event.preventDefault();
+      flushPendingN();
+      callHandler("next");
+      return;
+    }
+
+    if (key === "Enter") {
+      event.preventDefault();
+      flushPendingN();
+      return;
+    }
+
+    if (key === "-" || key === "ー") {
+      event.preventDefault();
+      flushPendingN();
+      emitKana("ー");
+      return;
+    }
+
+    if (/^[a-zA-Z]$/.test(key)) {
+      event.preventDefault();
+      romajiBuffer += key.toLowerCase();
+      consumeRomajiBuffer();
+    }
+  }
+
+  function consumeRomajiBuffer() {
+    while (romajiBuffer.length > 0) {
+      if (ROMAJI_TABLE[romajiBuffer]) {
+        emitKana(ROMAJI_TABLE[romajiBuffer]);
+        romajiBuffer = "";
+        return;
+      }
+
+      /* まだ変換候補の途中なら次のキーを待つ */
+      if (isRomajiPrefix(romajiBuffer)) return;
+
+      /* 促音: kk → ッ + k */
+      if (
+        romajiBuffer.length >= 2 &&
+        romajiBuffer[0] === romajiBuffer[1] &&
+        romajiBuffer[0] !== "n" &&
+        /[bcdfghjklmpqrstvwxyz]/.test(romajiBuffer[0])
+      ) {
+        emitKana("ッ");
+        romajiBuffer = romajiBuffer.slice(1);
+        continue;
+      }
+
+      /* 撥音: n + 子音 → ン */
+      if (romajiBuffer[0] === "n") {
+        emitKana("ン");
+        romajiBuffer = romajiBuffer.slice(1);
+        continue;
+      }
+
+      /* 変換できない先頭文字は捨てる */
+      romajiBuffer = romajiBuffer.slice(1);
+    }
+  }
+
+  /* IMEと同様、保留中の単独nをンとして確定する */
+  function flushPendingN() {
+    if (romajiBuffer === "n") {
+      emitKana("ン");
+    }
+
+    romajiBuffer = "";
+  }
+
+  function isRomajiPrefix(text) {
+    return Object.keys(ROMAJI_TABLE).some(function(key) {
+      return key.length > text.length && key.indexOf(text) === 0;
+    });
+  }
+
+  function emitKana(text) {
+    Array.from(text).forEach(function(char) {
+      callHandler("input", char);
+    });
   }
 
   function getFlickDirection(dx, dy) {

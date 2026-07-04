@@ -59,6 +59,9 @@ window.PuzzleTypes.cube   = { render, check, reset };  // 未実装
 - `window.CrosswordKeyboard.show(targetElement)` — 表示
 - `window.CrosswordKeyboard.hide()` — 非表示
 - フリック／50音グリッドを `localStorage` で記憶
+- 物理キーボード対応: ローマ字→カタカナ変換（`kya`→キ+ャ等の複数文字は1マスずつ入力）、
+  矢印キーでマス移動、Backspace/Deleteで削除、`-`で長音、Escで閉じる。
+  パネル表示中のみ有効。メモ欄などへの通常入力は妨げない
 
 ### クリア状態の保存
 
