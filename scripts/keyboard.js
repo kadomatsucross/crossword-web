@@ -9,22 +9,18 @@
     { center: "ナ", left: "ニ", up: "ヌ", right: "ネ", down: "ノ" },
     { center: "ハ", left: "ヒ", up: "フ", right: "ヘ", down: "ホ" },
     { center: "マ", left: "ミ", up: "ム", right: "メ", down: "モ" },
-    { center: "ヤ", left: "ユ", up: "ヨ", right: "ー", down: "" },
+    { center: "ヤ", left: "", up: "ユ", right: "", down: "ヨ" },
     { center: "ラ", left: "リ", up: "ル", right: "レ", down: "ロ" },
-    { center: "ワ", left: "ヲ", up: "ン", right: "", down: "" }
+    { center: "ワ", left: "ヲ", up: "ン", right: "ー", down: "" }
   ];
 
+  /* 50音表と同じ向き（ア〜ワ行を横に並べ、縦に段） */
   const GRID_KANA_ROWS = [
-    ["ア", "イ", "ウ", "エ", "オ"],
-    ["カ", "キ", "ク", "ケ", "コ"],
-    ["サ", "シ", "ス", "セ", "ソ"],
-    ["タ", "チ", "ツ", "テ", "ト"],
-    ["ナ", "ニ", "ヌ", "ネ", "ノ"],
-    ["ハ", "ヒ", "フ", "ヘ", "ホ"],
-    ["マ", "ミ", "ム", "メ", "モ"],
-    ["ヤ", "ユ", "ヨ", "", ""],
-    ["ラ", "リ", "ル", "レ", "ロ"],
-    ["ワ", "ヲ", "ン", "ー", ""]
+    ["ア", "カ", "サ", "タ", "ナ", "ハ", "マ", "ヤ", "ラ", "ワ"],
+    ["イ", "キ", "シ", "チ", "ニ", "ヒ", "ミ", "ユ", "リ", "ヲ"],
+    ["ウ", "ク", "ス", "ツ", "ヌ", "フ", "ム", "ヨ", "ル", "ン"],
+    ["エ", "ケ", "セ", "テ", "ネ", "ヘ", "メ", "", "レ", "ー"],
+    ["オ", "コ", "ソ", "ト", "ノ", "ホ", "モ", "", "ロ", ""]
   ];
 
   let handlers = {};
@@ -39,16 +35,11 @@
     initialized = true;
 
     const closeButton = document.getElementById("closeKeyboardButton");
-    const backdrop = document.getElementById("keyboardBackdrop");
     const flickButton = document.getElementById("flickModeButton");
     const gridButton = document.getElementById("gridModeButton");
 
     if (closeButton) {
       closeButton.addEventListener("click", hide);
-    }
-
-    if (backdrop) {
-      backdrop.addEventListener("click", hide);
     }
 
     if (flickButton) {
@@ -81,16 +72,10 @@
 
   function show(targetElement) {
     const panel = document.getElementById("keyboardPanel");
-    const backdrop = document.getElementById("keyboardBackdrop");
 
     if (!panel) return;
 
     panel.classList.remove("hidden");
-
-    if (backdrop) {
-      backdrop.classList.remove("hidden");
-    }
-
     document.body.classList.add("keyboard-open");
 
     if (targetElement) {
@@ -102,14 +87,9 @@
 
   function hide() {
     const panel = document.getElementById("keyboardPanel");
-    const backdrop = document.getElementById("keyboardBackdrop");
 
     if (panel) {
       panel.classList.add("hidden");
-    }
-
-    if (backdrop) {
-      backdrop.classList.add("hidden");
     }
 
     document.body.classList.remove("keyboard-open");
@@ -175,49 +155,70 @@
   }
 
   function renderFlickKeyboard(keyboard) {
-    const keysContainer = document.createElement("div");
-    keysContainer.className = "flick-keys";
+    const layout = document.createElement("div");
+    layout.className = "flick-layout";
 
-    FLICK_KEY_GROUPS.forEach(function(group) {
-      keysContainer.appendChild(createFlickGroupButton(group));
+    /* スマホ標準の12キー配置。左列=ナビ、右列=削除・長音 */
+    const cells = [
+      { control: "previous", label: "←" },
+      { kana: "ア" },
+      { kana: "カ" },
+      { kana: "サ" },
+      { utility: "delete", label: "削除" },
+
+      { control: "next", label: "→" },
+      { kana: "タ" },
+      { kana: "ナ" },
+      { kana: "ハ" },
+      { utility: "input", value: "ー", label: "ー" },
+
+      {},
+      { kana: "マ" },
+      { kana: "ヤ" },
+      { kana: "ラ" },
+      {},
+
+      {},
+      { utility: "voicing", label: "゛゜" },
+      { kana: "ワ" },
+      {},
+      {}
+    ];
+
+    cells.forEach(function(cell) {
+      if (cell.kana) {
+        const group = FLICK_KEY_GROUPS.find(function(candidate) {
+          return candidate.center === cell.kana;
+        });
+
+        layout.appendChild(createFlickGroupButton(group));
+        return;
+      }
+
+      if (cell.control) {
+        layout.appendChild(
+          createControlButton(cell.label, function() {
+            callHandler(cell.control);
+          })
+        );
+        return;
+      }
+
+      if (cell.utility) {
+        layout.appendChild(
+          createUtilityButton(cell.label, function() {
+            callHandler(cell.utility, cell.value);
+          })
+        );
+        return;
+      }
+
+      const spacer = document.createElement("div");
+      spacer.className = "flick-spacer";
+      layout.appendChild(spacer);
     });
 
-    keysContainer.appendChild(
-      createUtilityButton("゛゜", function() {
-        callHandler("voicing");
-      })
-    );
-
-    keysContainer.appendChild(
-      createUtilityButton("ー", function() {
-        callHandler("input", "ー");
-      })
-    );
-
-    keysContainer.appendChild(
-      createUtilityButton("削除", function() {
-        callHandler("delete");
-      })
-    );
-
-    keyboard.appendChild(keysContainer);
-
-    const navigationRow = document.createElement("div");
-    navigationRow.className = "flick-navigation-row";
-
-    navigationRow.appendChild(
-      createControlButton("←", function() {
-        callHandler("previous");
-      })
-    );
-
-    navigationRow.appendChild(
-      createControlButton("→", function() {
-        callHandler("next");
-      })
-    );
-
-    keyboard.appendChild(navigationRow);
+    keyboard.appendChild(layout);
   }
 
   function createFlickGroupButton(group) {
@@ -327,6 +328,12 @@
     );
 
     row.appendChild(
+      createControlButton("→", function() {
+        callHandler("next");
+      })
+    );
+
+    row.appendChild(
       createControlButton("゛", function() {
         callHandler("voicing");
       })
@@ -341,12 +348,6 @@
     row.appendChild(
       createControlButton("削除", function() {
         callHandler("delete");
-      })
-    );
-
-    row.appendChild(
-      createControlButton("→", function() {
-        callHandler("next");
       })
     );
 

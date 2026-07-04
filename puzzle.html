@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>クロスワード</title>
-  <link rel="stylesheet" href="style.css?v=20260613-4">
+  <link rel="stylesheet" href="style.css?v=20260704-1">
 </head>
 
 <body data-page="puzzle">
@@ -87,21 +87,21 @@
     </section>
   </main>
 
-  <div
-    id="keyboardBackdrop"
-    class="keyboard-backdrop hidden"
-    aria-hidden="true"
-  ></div>
-
   <section
     id="keyboardPanel"
     class="keyboard-panel hidden"
     aria-label="文字入力キーボード"
   >
-    <div class="keyboard-drag-handle" aria-hidden="true"></div>
-
     <div class="keyboard-panel-header">
-      <strong>文字入力</strong>
+      <div class="keyboard-mode-area">
+        <button id="flickModeButton" type="button">
+          フリック
+        </button>
+
+        <button id="gridModeButton" type="button">
+          50音
+        </button>
+      </div>
 
       <button
         id="closeKeyboardButton"
@@ -109,18 +109,6 @@
         type="button"
       >
         閉じる
-      </button>
-    </div>
-
-    <div class="keyboard-mode-area">
-      <span>入力方法</span>
-
-      <button id="flickModeButton" type="button">
-        フリック
-      </button>
-
-      <button id="gridModeButton" type="button">
-        50音
       </button>
     </div>
 
@@ -133,7 +121,7 @@
   <script src="puzzles/5.gimmick/00003yaminabe-3x3-1.js"></script>
 
   <!-- 共通キーボード -->
-  <script src="scripts/keyboard.js?v=20260613-4"></script>
+  <script src="scripts/keyboard.js?v=20260704-1"></script>
 
   <!-- 問題タイプ別処理 -->
   <script src="scripts/normal.js"></script>
