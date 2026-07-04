@@ -1,6 +1,20 @@
 window.PuzzleTypes = window.PuzzleTypes || {};
 
 (function() {
+  /* クロスワードでは小文字と大文字を区別しない（ゃ＝や） */
+  const SMALL_KANA_MAP = {
+    ァ: "ア", ィ: "イ", ゥ: "ウ", ェ: "エ", ォ: "オ",
+    ッ: "ツ", ャ: "ヤ", ュ: "ユ", ョ: "ヨ", ヮ: "ワ"
+  };
+
+  function normalizeKana(text) {
+    return Array.from(text || "")
+      .map(function(char) {
+        return SMALL_KANA_MAP[char] || char;
+      })
+      .join("");
+  }
+
   let puzzle = null;
   let direction = "across";
   let currentCell = null;
@@ -529,7 +543,8 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       .querySelectorAll(".cell")
       .forEach(function(input) {
         const correct =
-          input.value === input.dataset.answer;
+          normalizeKana(input.value) ===
+          normalizeKana(input.dataset.answer);
 
         input.parentElement.classList.toggle(
           "correct",
@@ -550,7 +565,8 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       !puzzle.finalWordAnswer ||
       (
         finalWordInput &&
-        finalWordInput.value === puzzle.finalWordAnswer
+        normalizeKana(finalWordInput.value) ===
+          normalizeKana(puzzle.finalWordAnswer)
       );
 
     if (finalWordInput) {

@@ -1365,6 +1365,22 @@ h1 {
   color: var(--ink-soft);
 }
 
+/* キーワードのA〜F表示（small-letterは半分サイズ＝小さくして読む印） */
+.final-word-letters {
+  margin: 6px 0 12px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.final-word-letters .small-letter {
+  font-size: 0.5em;
+}
+
+.word-letter.small-letter {
+  font-size: 7px;
+}
+
 @media (max-width: 900px), (pointer: coarse) {
   .cube-hint-columns {
     grid-template-columns: 1fr;

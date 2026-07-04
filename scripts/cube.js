@@ -40,6 +40,73 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     z: "上下（z方向）"
   };
 
+  /* クロスワードでは小文字と大文字を区別しない（ゃ＝や） */
+  const SMALL_KANA_MAP = {
+    ァ: "ア", ィ: "イ", ゥ: "ウ", ェ: "エ", ォ: "オ",
+    ッ: "ツ", ャ: "ヤ", ュ: "ユ", ョ: "ヨ", ヮ: "ワ"
+  };
+
+  function normalizeKana(text) {
+    return Array.from(text || "")
+      .map(function(char) {
+        return SMALL_KANA_MAP[char] || char;
+      })
+      .join("");
+  }
+
+  /* カギ番号: 語の開始マス（x=1 / y=最大 / z=最大 のいずれか）に通し番号 */
+  let cellNumbers = {};
+
+  function buildCellNumbers() {
+    cellNumbers = {};
+    let next = 1;
+
+    for (let z = size; z >= 1; z -= 1) {
+      for (let y = size; y >= 1; y -= 1) {
+        for (let x = 1; x <= size; x += 1) {
+          const cell = { x: x, y: y, z: z };
+
+          if (answerAt(cell) === null) continue;
+
+          if (x === 1 || y === size || z === size) {
+            cellNumbers[coordKey(cell)] = next;
+            next += 1;
+          }
+        }
+      }
+    }
+  }
+
+  function circledNumber(number) {
+    if (number >= 1 && number <= 20) {
+      return String.fromCharCode(0x2460 + number - 1);
+    }
+
+    return `(${number})`;
+  }
+
+  function wordNumber(dir, fixed) {
+    let startCell;
+
+    if (dir === "x") {
+      startCell = { x: 1, y: fixed.y, z: fixed.z };
+    } else if (dir === "y") {
+      startCell = { x: fixed.x, y: size, z: fixed.z };
+    } else {
+      startCell = { x: fixed.x, y: fixed.y, z: size };
+    }
+
+    return cellNumbers[coordKey(startCell)] || null;
+  }
+
+  function wordPrefix(dir, fixed) {
+    const number = wordNumber(dir, fixed);
+
+    return number
+      ? circledNumber(number)
+      : `【${wordLabel(dir, fixed)}】`;
+  }
+
   function axisValues(descending) {
     const list = [];
 
@@ -176,6 +243,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     puzzleTitle.textContent = puzzle.title;
     message.textContent = "";
 
+    buildCellNumbers();
     renderDescription();
     renderKeywordPanel();
 
@@ -274,6 +342,37 @@ window.PuzzleTypes = window.PuzzleTypes || {};
         wrapper.className = "cell-wrapper";
         wrapper.dataset.coord = coordKey(cell);
 
+        const number = cellNumbers[coordKey(cell)];
+
+        if (number) {
+          const numberLabel = document.createElement("span");
+          numberLabel.className = "clue-number";
+          numberLabel.textContent = circledNumber(number);
+          wrapper.appendChild(numberLabel);
+        }
+
+        const keyLetter = (puzzle.keyLetters || []).find(
+          function(entry) {
+            return (
+              entry.x === cell.x &&
+              entry.y === cell.y &&
+              entry.z === cell.z
+            );
+          }
+        );
+
+        if (keyLetter) {
+          const keyLabel = document.createElement("span");
+          keyLabel.className = "word-letter";
+          keyLabel.textContent = keyLetter.label;
+
+          if (keyLetter.small) {
+            keyLabel.classList.add("small-letter");
+          }
+
+          wrapper.appendChild(keyLabel);
+        }
+
         const coordLabel = document.createElement("span");
         coordLabel.className = "cell-coord";
         coordLabel.textContent = coordKey(cell);
@@ -330,6 +429,25 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     title.textContent = "最後のキーワード";
 
     box.appendChild(title);
+
+    /* A〜Fの並び（small指定の文字は半分サイズで表示） */
+    if (puzzle.keyLetters && puzzle.keyLetters.length > 0) {
+      const letters = document.createElement("p");
+      letters.className = "final-word-letters";
+
+      puzzle.keyLetters.forEach(function(entry) {
+        const letter = document.createElement("span");
+        letter.textContent = entry.label;
+
+        if (entry.small) {
+          letter.classList.add("small-letter");
+        }
+
+        letters.appendChild(letter);
+      });
+
+      box.appendChild(letters);
+    }
 
     if (puzzle.finalWordHint) {
       const hint = document.createElement("p");
@@ -580,12 +698,12 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     item.dataset.fixed = JSON.stringify(fixed);
 
     const clue = findClue(dir, fixed);
-    const label = `【${wordLabel(dir, fixed)}】`;
+    const prefix = wordPrefix(dir, fixed);
 
     if (clue) {
-      item.textContent = `${label} ${clue}`;
+      item.textContent = `${prefix} ${clue}`;
     } else {
-      item.textContent = `${label} （カギ未設定）`;
+      item.textContent = `${prefix} （カギ未設定）`;
       item.classList.add("clue-missing");
     }
 
@@ -957,7 +1075,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
 
     display.textContent =
       `${DIRECTION_LABELS[activeWord.dir]}` +
-      `【${wordLabel(activeWord.dir, activeWord.fixed)}】` +
+      `${wordPrefix(activeWord.dir, activeWord.fixed)}` +
       `　${clue || "（カギ未設定）"}`;
   }
 
@@ -974,7 +1092,9 @@ window.PuzzleTypes = window.PuzzleTypes || {};
 
           if (answer === null) return;
 
-          const correct = values[coordKey(cell)] === answer;
+          const correct =
+            normalizeKana(values[coordKey(cell)]) ===
+            normalizeKana(answer);
 
           if (!correct) {
             allCorrect = false;
@@ -995,7 +1115,8 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     const keywordCorrect =
       !puzzle.finalWordAnswer ||
       (finalWordInput &&
-        finalWordInput.value === puzzle.finalWordAnswer);
+        normalizeKana(finalWordInput.value) ===
+          normalizeKana(puzzle.finalWordAnswer));
 
     if (finalWordInput) {
       finalWordInput.classList.toggle("correct", keywordCorrect);
