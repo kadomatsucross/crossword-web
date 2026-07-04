@@ -291,6 +291,11 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     /* 3Dの立方体（面選択 or 分解図で層選択） */
     crossword.appendChild(buildCubeStage(view));
 
+    const progress = document.createElement("p");
+    progress.className = "cube-progress";
+    crossword.appendChild(progress);
+    updateCubeProgress();
+
     const caption = document.createElement("p");
     caption.className = "cube-caption";
 
@@ -474,7 +479,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
 
   function buildCubeStage(view) {
     const stage = document.createElement("div");
-    stage.className = "cube-stage";
+    stage.className = `cube-stage ${cubeMode}`;
 
     const solid = document.createElement("div");
     solid.className = "cube-solid";
@@ -539,17 +544,20 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     plate.className = "cube-plate";
     plate.classList.toggle("selected", value === slice);
 
-    const offset = (index - (size - 1) / 2) * CUBE_STEP;
+    /*
+     * 分解図は板を横一列に並べて軽く傾ける。
+     * 奥行き方向に重ねると板同士が隠れてしまうため。
+     */
+    const spread = CUBE_EDGE + 18;
+    const offset = (index - (size - 1) / 2) * spread;
 
-    if (plane === "xy") {
-      plate.style.transform =
-        `translateY(${offset}px) rotateX(90deg)`;
-    } else if (plane === "zx") {
-      plate.style.transform = `translateZ(${offset}px)`;
-    } else {
-      plate.style.transform =
-        `translateX(${offset}px) rotateY(-90deg)`;
-    }
+    plate.style.transform =
+      `translateX(${offset}px) rotateX(8deg) rotateY(-12deg)`;
+
+    const label = document.createElement("span");
+    label.className = "cube-plate-label";
+    label.textContent = view.sliceLabel(value);
+    plate.appendChild(label);
 
     fillMiniCells(plate, plane, value);
 
@@ -582,6 +590,11 @@ window.PuzzleTypes = window.PuzzleTypes || {};
         } else {
           mini.dataset.coord = coordKey(cell);
           mini.textContent = values[coordKey(cell)] || "";
+
+          /* 未入力マスを色で示す */
+          if (!values[coordKey(cell)]) {
+            mini.classList.add("unfilled");
+          }
         }
 
         container.appendChild(mini);
@@ -840,8 +853,39 @@ window.PuzzleTypes = window.PuzzleTypes || {};
           element.value = char;
         } else if (element.classList.contains("cube-mini-cell")) {
           element.textContent = char;
+          element.classList.toggle("unfilled", !char);
         }
       });
+
+    updateCubeProgress();
+  }
+
+  function updateCubeProgress() {
+    const progress = document.querySelector(".cube-progress");
+
+    if (!progress) return;
+
+    let total = 0;
+    let filled = 0;
+
+    axisValues(false).forEach(function(z) {
+      axisValues(false).forEach(function(y) {
+        axisValues(false).forEach(function(x) {
+          const cell = { x: x, y: y, z: z };
+
+          if (answerAt(cell) === null) return;
+
+          total += 1;
+
+          if (values[coordKey(cell)]) {
+            filled += 1;
+          }
+        });
+      });
+    });
+
+    progress.textContent = `入力済み ${filled} / ${total} マス`;
+    progress.classList.toggle("complete", filled === total);
   }
 
   function inputCharacter(char) {
