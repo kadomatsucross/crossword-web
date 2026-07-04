@@ -1,5 +1,5 @@
 {
-  "name": "クロスワードWeb",
+  "name": "かどまつのクロスワード置き場",
   "short_name": "クロスワード",
   "description": "日本語クロスワードパズルのWebアプリ",
   "start_url": "./index.html",

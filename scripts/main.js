@@ -219,7 +219,8 @@ function initializePuzzlePage() {
     return;
   }
 
-  document.title = `${currentPuzzle.title} | クロスワードWeb`;
+  document.title =
+    `${currentPuzzle.title} | かどまつのクロスワード置き場`;
 
   if (window.CrosswordKeyboard) {
     window.CrosswordKeyboard.initialize();
