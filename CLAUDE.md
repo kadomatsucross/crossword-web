@@ -10,11 +10,15 @@
 crossword-web/
 ├── index.html                  # トップページ（一覧 / カテゴリ選択へ）
 ├── search.html                 # パズル選択ページ
-├── puzzle.html                 # パズルプレイページ
-├── style.css                   # 全ページ共通スタイル
+├── puzzle.html                 # 旧URL互換のリダイレクト（play/XXXXX.htmlへ）
+├── style.css                   # 全ページ共通スタイル（:root のデザイントークン参照）
+├── play/
+│   ├── 00001.html              # パズル個別ページ（1問=1ファイル）
+│   ├── 00002.html
+│   └── 00003.html
 ├── scripts/
 │   ├── main.js                 # 共通ロジック（ページ判定・パズル読み込み・検索）
-│   ├── keyboard.js             # カスタムキーボード（フリック／50音グリッド）
+│   ├── keyboard.js             # カスタムキーボード（フリック／50音／物理キーボード）
 │   ├── normal.js               # 通常クロスワード処理
 │   ├── cube.js                 # 立体クロスワード（未実装）
 │   └── gimmick/
@@ -32,13 +36,18 @@ crossword-web/
 ### ページ遷移
 
 ```
-index.html → search.html?mode=all|category → puzzle.html?id=XXXXX
+index.html → search.html?mode=all|category → play/XXXXX.html
 ```
+
+旧URL `puzzle.html?id=XXXXX` は `play/XXXXX.html` へリダイレクトされる。
 
 ### パズル登録の仕組み
 
 各パズルファイルは `window.puzzles.push({...})` でグローバル配列に追記する。
-`puzzle.html` と `search.html` の `<script>` タグにパズルファイルを追加することで認識される。
+
+- **個別ページ** (`play/XXXXX.html`): `<body data-puzzle-id="XXXXX">` を持ち、
+  自分のデータファイルだけを `<script>` で読み込む
+- **一覧** (`search.html`): 全パズルのデータファイルを `<script>` で読み込む
 
 ### パズルタイプ別処理
 
@@ -165,12 +174,16 @@ window.puzzles.push({
 ## 新しいパズルを追加する手順
 
 1. `puzzles/<カテゴリID>/` にJSファイルを作成（命名: `XXXXX<slug>.js`）
-2. `puzzle.html` の `<!-- 問題データ -->` ブロックに `<script>` タグを追加
-3. `search.html` の `<script>` ブロックにも同じタグを追加
+2. 既存の `play/XXXXX.html` をコピーして新しいIDで作成し、以下の3箇所を変更
+   - `<title>`（パズルタイトル）
+   - `<body data-puzzle-id="XXXXX">`
+   - 問題データの `<script src="../puzzles/...">`
+3. `search.html` の `<script>` ブロックにデータファイルのタグを追加
 
 ## 注意事項
 
 - **ビルド不要**。ブラウザで直接 `index.html` を開けば動作する
 - スクリプトの読み込み順は重要: `keyboard.js` → `normal.js / yaminabe.js / cube.js` → `main.js`
-- `puzzle.html` の `<script>` に登録されていないパズルは `puzzle.html` で表示されない
-- `style.css` のバージョンクエリ（`?v=YYYYMMDD-N`）はキャッシュバスティング用。CSS変更時は更新する
+- `search.html` の `<script>` に登録されていないパズルは一覧に表示されない
+- CSS/JSのバージョンクエリ（`?v=YYYYMMDD-N`）はキャッシュバスティング用。変更時は更新する
+- 配色・角丸・影は `style.css` 冒頭の `:root` デザイントークンで一元管理している

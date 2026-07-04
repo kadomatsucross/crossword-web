@@ -2,17 +2,41 @@
   box-sizing: border-box;
 }
 
+/* デザイントークン */
 :root {
-  color: #222;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  background: #ececec;
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --ink: #23262f;
+  --ink-soft: #626878;
+  --line: #e3e6ec;
+  --line-strong: #c8cdd8;
+  --grid-line: #8f96a3;
+  --accent: #4f5dd5;
+  --accent-strong: #3b49c0;
+  --accent-soft: #eef0fc;
+  --accent-mid: #d3d8f8;
+  --ok-bg: #e0f5e8;
+  --ok-line: #35a468;
+  --ng-bg: #fdeaea;
+  --ng-line: #d95757;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --shadow-card:
+    0 1px 2px rgba(20, 24, 46, 0.05),
+    0 6px 20px rgba(20, 24, 46, 0.06);
+  --shadow-pop: 0 10px 30px rgba(20, 24, 46, 0.16);
+
+  color: var(--ink);
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", Meiryo, system-ui, -apple-system, sans-serif;
+  background: var(--bg);
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  background: #ececec;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -40,17 +64,28 @@ a {
 h1 {
   margin: 0 0 28px;
   text-align: center;
+  letter-spacing: 0.03em;
 }
 
 .back-link {
   display: inline-flex;
+  align-items: center;
   margin-bottom: 20px;
-  padding: 10px 14px;
-  color: #222;
+  padding: 9px 18px;
+  color: var(--ink-soft);
   text-decoration: none;
-  background: white;
-  border: 1px solid #555;
-  border-radius: 8px;
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-card);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.back-link:hover {
+  color: var(--accent);
+  border-color: var(--accent-mid);
+  background: var(--accent-soft);
 }
 
 /* トップ */
@@ -73,21 +108,24 @@ h1 {
   align-items: center;
   justify-content: center;
   padding: 28px;
-  color: #222;
+  color: var(--ink);
   text-align: center;
   text-decoration: none;
   font-size: clamp(24px, 4vw, 36px);
   font-weight: 800;
-  background: white;
-  border: 3px solid #333;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 20px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  transition: transform 0.15s, background 0.15s;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s, box-shadow 0.15s,
+    border-color 0.15s, color 0.15s;
 }
 
 .home-menu-button:hover {
   transform: translateY(-3px);
-  background: #fff7cc;
+  color: var(--accent);
+  border-color: var(--accent-mid);
+  box-shadow: var(--shadow-pop);
 }
 
 /* 検索 */
@@ -107,39 +145,52 @@ h1 {
   justify-content: center;
   margin: 0;
   padding: 14px 18px;
-  color: #222;
+  color: var(--ink);
   text-align: center;
   text-decoration: none;
   font-size: 18px;
-  background: white;
-  border: 2px solid #333;
-  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
   cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 
 .selection-button:hover {
-  background: #fff7cc;
+  color: var(--accent);
+  border-color: var(--accent-mid);
+  background: var(--accent-soft);
 }
 
 .selection-button.cleared {
-  background: #d9f8dc;
-  border-color: #2d7d46;
+  background: var(--ok-bg);
+  border-color: var(--ok-line);
 }
 
 .selection-button.cleared::after {
   content: " ✓";
   margin-left: 8px;
+  color: var(--ok-line);
   font-weight: 800;
 }
 
 .secondary-button {
   display: block;
   margin: 0 auto 16px;
-  padding: 10px 14px;
-  background: white;
-  border: 1px solid #555;
-  border-radius: 8px;
+  padding: 9px 18px;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
   cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.secondary-button:hover {
+  color: var(--accent);
+  border-color: var(--accent-mid);
+  background: var(--accent-soft);
 }
 
 #listTitle {
@@ -148,6 +199,7 @@ h1 {
 
 .empty-message {
   text-align: center;
+  color: var(--ink-soft);
 }
 
 /* 個別問題 */
@@ -163,11 +215,13 @@ h1 {
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
-  background: white;
-  border: 2px solid #c99100;
-  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
 }
 
 #normalGameLayout {
@@ -199,12 +253,12 @@ h1 {
 
 .cell-wrapper {
   position: relative;
-  background: white;
-  border: 1px solid #111;
+  background: var(--surface);
+  border: 1px solid var(--grid-line);
 }
 
 .black {
-  background: #111;
+  background: #232633;
 }
 
 .cell {
@@ -232,28 +286,29 @@ h1 {
 
 .clue-number {
   left: 4px;
+  color: var(--ink-soft);
 }
 
 .word-letter {
   right: 4px;
-  color: #b00000;
+  color: #c04343;
 }
 
 .cell-wrapper.active-clue {
-  background: #fff6bd;
+  background: var(--accent-soft);
 }
 
 .cell-wrapper.current-cell {
-  background: #ffe26a;
-  box-shadow: inset 0 0 0 3px #c99100;
+  background: var(--accent-mid);
+  box-shadow: inset 0 0 0 3px var(--accent);
 }
 
 .cell-wrapper.correct {
-  background: #d8f7d8;
+  background: var(--ok-bg);
 }
 
 .cell-wrapper.incorrect {
-  background: #ffd8d8;
+  background: var(--ng-bg);
 }
 
 .buttons {
@@ -263,12 +318,32 @@ h1 {
 
 .buttons button,
 .user-memo-header button {
-  padding: 9px 14px;
+  padding: 10px 20px;
   margin: 4px;
-  border: 1px solid #555;
-  border-radius: 8px;
-  background: white;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
   cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.buttons button:hover,
+.user-memo-header button:hover {
+  border-color: var(--accent-mid);
+  background: var(--accent-soft);
+}
+
+#checkButton {
+  color: white;
+  font-weight: 700;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+#checkButton:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
 
 #message {
@@ -283,9 +358,10 @@ h1 {
   width: min(560px, 100%);
   margin: 14px auto;
   padding: 16px;
-  background: white;
-  border: 2px solid #555;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
 .keyword-panel .final-word-box {
@@ -310,21 +386,23 @@ h1 {
   padding: 10px;
   text-align: center;
   font-size: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
   caret-color: transparent;
   cursor: pointer;
 }
 
 .final-word-input.keyboard-target {
-  background: #fff6bd;
-  outline: 3px solid #c99100;
+  background: var(--accent-soft);
+  outline: 3px solid var(--accent);
 }
 
 .final-word-input.correct {
-  background: #d8f7d8;
+  background: var(--ok-bg);
 }
 
 .final-word-input.incorrect {
-  background: #ffd8d8;
+  background: var(--ng-bg);
 }
 
 /* 表示式キーボード */
@@ -332,7 +410,7 @@ h1 {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: white;
+  background: var(--surface);
 }
 
 .keyboard-panel-header {
@@ -342,8 +420,8 @@ h1 {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 10px;
-  background: #fff;
-  border-bottom: 1px solid #ddd;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 
 .keyboard-mode-area {
@@ -358,21 +436,24 @@ h1 {
   margin: 0;
   padding: 4px 14px;
   font-size: 13px;
-  background: white;
-  border: 1px solid #777;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   cursor: pointer;
   touch-action: manipulation;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .keyboard-mode-area button.selected {
-  background: #ffe26a;
-  border-color: #c99100;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
   font-weight: 800;
 }
 
 .close-keyboard-button {
-  background: #f5f5f5;
+  background: #f5f6f9;
 }
 
 .custom-keyboard {
@@ -382,7 +463,7 @@ h1 {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  background: #ececec;
+  background: #eef0f4;
   user-select: none;
 }
 
@@ -424,10 +505,11 @@ h1 {
   min-width: 0;
   margin: 0;
   padding: 0;
+  color: var(--ink);
   font-weight: 800;
-  background: white;
-  border: 1px solid #777;
-  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -461,7 +543,7 @@ h1 {
 .kana-key:active,
 .flick-key:active,
 .keyboard-control-key:active {
-  background: #ffe26a;
+  background: var(--accent-mid);
 }
 
 .kana-key.empty-key,
@@ -489,15 +571,16 @@ h1 {
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  background: white;
-  border: 2px solid #555;
-  border-radius: 8px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
 }
 
 .flick-preview span.selected {
-  background: #ffe26a;
-  border-color: #c99100;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .flick-preview-center {
@@ -530,8 +613,10 @@ h1 {
   width: min(900px, 100%);
   margin: 24px auto;
   padding: 18px 22px;
-  background: white;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
 .hint-columns {
@@ -547,16 +632,18 @@ h1 {
 .hints li {
   margin-bottom: 6px;
   padding: 7px;
-  border-radius: 5px;
+  border-radius: 8px;
   cursor: pointer;
+  transition: background 0.12s;
 }
 
 .hints li:hover {
-  background: #eee;
+  background: #f4f5f9;
 }
 
 .hints li.selected-clue {
-  background: #fff0a8;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
   font-weight: 800;
 }
 
@@ -565,8 +652,10 @@ h1 {
   width: min(900px, 100%);
   margin: 24px auto;
   padding: 16px;
-  background: white;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
 .user-memo-header {
@@ -585,14 +674,19 @@ h1 {
   margin-top: 10px;
   padding: 10px;
   resize: vertical;
-  border: 1px solid #aaa;
-  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.user-memo:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
 }
 
 .memo-save-status {
   min-height: 20px;
   margin: 6px 0 0;
-  color: #666;
+  color: var(--ink-soft);
   font-size: 13px;
 }
 
@@ -638,7 +732,6 @@ h1 {
   .active-clue-display {
     min-height: 44px;
     padding: 8px 10px;
-    background: #fffdf1;
     font-size: 14px;
   }
 
@@ -665,9 +758,9 @@ h1 {
       max(6px, env(safe-area-inset-left));
 
     border: none;
-    border-top: 1px solid #999;
+    border-top: 1px solid var(--line-strong);
     border-radius: 14px 14px 0 0;
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 -8px 28px rgba(20, 24, 46, 0.18);
   }
 
   .cell-wrapper,
@@ -715,9 +808,10 @@ h1 {
   padding: 18px 20px;
   box-sizing: border-box;
   line-height: 1.8;
-  background: #f7f7f7;
-  border: 1px solid #ccc;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
 .puzzle-description h2 {
@@ -737,14 +831,14 @@ h1 {
   padding: 14px !important;
   line-height: 1.8;
   white-space: pre-wrap;
-  background: #f6f6f6;
-  border: 1px solid #bbb;
+  background: #f6f7fa;
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
 
 .yaminabe-clue.selected-clue {
-  background: #fff0a8;
-  border-color: #c99100;
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 
@@ -760,8 +854,8 @@ h1 {
     z-index: 8999;
     width: 440px;
     max-height: calc(100vh - 40px);
-    border: 2px solid #555;
-    border-radius: 12px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-pop);
   }
 }

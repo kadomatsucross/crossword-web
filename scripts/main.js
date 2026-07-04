@@ -145,8 +145,10 @@ function renderPuzzleList(targetPuzzles, listElement, options) {
     link.className = "selection-button puzzle-link";
     link.textContent = puzzle.title;
 
-    const url = new URL("puzzle.html", window.location.href);
-    url.searchParams.set("id", puzzle.id);
+    const url = new URL(
+      `play/${puzzle.id}.html`,
+      window.location.href
+    );
     url.searchParams.set("from", options.from);
 
     if (options.categoryId) {
@@ -168,11 +170,17 @@ function initializePuzzlePage() {
   const backLink = document.getElementById("backToSearchLink");
 
   if (params.get("from") === "category") {
-    backLink.href = "search.html?mode=category";
+    /* ページ内に書かれた相対パスを保ったままモードだけ変える */
+    backLink.href = backLink
+      .getAttribute("href")
+      .replace("mode=all", "mode=category");
     backLink.textContent = "カテゴリに戻る";
   }
 
-  currentPuzzle = getPuzzleById(params.get("id"));
+  /* 個別ページ（play/XXXXX.html）は body の data-puzzle-id を持つ */
+  currentPuzzle = getPuzzleById(
+    document.body.dataset.puzzleId || params.get("id")
+  );
 
   if (!currentPuzzle) {
     puzzleTitle.textContent = "問題が見つかりません";
