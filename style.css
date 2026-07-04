@@ -1217,35 +1217,13 @@ h1 {
   transform: rotateX(-28deg) rotateY(45deg);
 }
 
-/* 分解図モード: 板を横一列に並べるため親の回転はなし */
-.cube-stage.sliced {
-  height: 160px;
+/* 分解図モード: 選択していない板は半透明にして奥を見せる */
+.cube-stage.sliced .cube-plate {
+  opacity: 0.45;
 }
 
-.cube-stage.sliced .cube-solid {
-  transform: none;
-}
-
-@media (max-width: 400px) {
-  .cube-stage.sliced .cube-solid {
-    transform: scale(0.82);
-  }
-}
-
-.cube-plate-label {
-  position: absolute;
-  top: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.cube-plate.selected .cube-plate-label {
-  color: var(--accent);
+.cube-stage.sliced .cube-plate.selected {
+  opacity: 1;
 }
 
 .cube-face,
@@ -1292,10 +1270,10 @@ h1 {
   border-color: #232633;
 }
 
-/* 未入力マス（薄いアンバー） */
+/* 未入力マス（半透明のアンバー。透けて「空き」が伝わる） */
 .cube-mini-cell.unfilled {
-  background: #fdf0da;
-  border-color: #ecd9b0;
+  background: rgba(240, 177, 96, 0.28);
+  border-color: rgba(200, 150, 70, 0.45);
 }
 
 .cube-progress {

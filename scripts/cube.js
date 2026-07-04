@@ -545,19 +545,20 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     plate.classList.toggle("selected", value === slice);
 
     /*
-     * 分解図は板を横一列に並べて軽く傾ける。
-     * 奥行き方向に重ねると板同士が隠れてしまうため。
+     * 分解図は立方体をその軸方向に3枚へ分解した配置。
+     * 選択中以外の板は半透明にして、奥の板やマスが見えるようにする。
      */
-    const spread = CUBE_EDGE + 18;
-    const offset = (index - (size - 1) / 2) * spread;
+    const offset = (index - (size - 1) / 2) * CUBE_STEP;
 
-    plate.style.transform =
-      `translateX(${offset}px) rotateX(8deg) rotateY(-12deg)`;
-
-    const label = document.createElement("span");
-    label.className = "cube-plate-label";
-    label.textContent = view.sliceLabel(value);
-    plate.appendChild(label);
+    if (plane === "xy") {
+      plate.style.transform =
+        `translateY(${offset}px) rotateX(90deg)`;
+    } else if (plane === "zx") {
+      plate.style.transform = `translateZ(${offset}px)`;
+    } else {
+      plate.style.transform =
+        `translateX(${offset}px) rotateY(-90deg)`;
+    }
 
     fillMiniCells(plate, plane, value);
 
