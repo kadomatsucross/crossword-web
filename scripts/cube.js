@@ -22,9 +22,15 @@ window.PuzzleTypes = window.PuzzleTypes || {};
   let values = {};
   let plane = "xy";
   let slice = 3;
+  let cubeMode = "solid"; // "solid"=立方体から面を選ぶ / "sliced"=分解図で層を選ぶ
   let activeWord = null;
   let currentCell = null;
   let memoSaveTimer = null;
+
+  /* 3D表示の寸法(px) */
+  const CUBE_EDGE = 102;
+  const CUBE_HALF = CUBE_EDGE / 2;
+  const CUBE_STEP = 50;
 
   const DIRECTION_LABELS = {
     x: "ヨコ（x方向）",
@@ -159,6 +165,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     values = {};
     plane = "xy";
     slice = size;
+    cubeMode = "solid";
     activeWord = null;
     currentCell = null;
 
@@ -207,58 +214,41 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     descriptionArea.classList.remove("hidden");
   }
 
-  /* 平面タブ・層タブ・盤面・この面のカギを描画 */
+  /* 立方体・盤面・この面のカギを描画 */
   function renderView() {
     const view = getViewConfig(plane);
 
     crossword.innerHTML = "";
 
-    /* 平面タブ */
-    const planeTabs = document.createElement("div");
-    planeTabs.className = "cube-tabs";
+    /* 3Dの立方体（面選択 or 分解図で層選択） */
+    crossword.appendChild(buildCubeStage(view));
 
-    ["xy", "zx", "yz"].forEach(function(planeName) {
-      const tab = document.createElement("button");
-      tab.type = "button";
-      tab.className = "cube-tab";
-      tab.textContent = getViewConfig(planeName).label;
-      tab.classList.toggle("selected", planeName === plane);
+    const caption = document.createElement("p");
+    caption.className = "cube-caption";
 
-      tab.addEventListener("click", function() {
-        if (plane === planeName) return;
-        plane = planeName;
-        slice = getViewConfig(planeName).sliceValues[0];
-        renderView();
-        updateActiveClueDisplay();
-      });
+    if (cubeMode === "solid") {
+      caption.textContent =
+        "立方体の面をタップして、解く平面を選んでください";
+      crossword.appendChild(caption);
+      return;
+    }
 
-      planeTabs.appendChild(tab);
+    caption.textContent =
+      `${view.label}・${view.sliceLabel(slice)}を表示中` +
+      "（板をタップで層を切替）";
+    crossword.appendChild(caption);
+
+    const backButton = document.createElement("button");
+    backButton.type = "button";
+    backButton.className = "cube-back-button";
+    backButton.textContent = "別の平面を選ぶ（立方体に戻る）";
+
+    backButton.addEventListener("click", function() {
+      cubeMode = "solid";
+      renderView();
     });
 
-    crossword.appendChild(planeTabs);
-
-    /* 層タブ */
-    const sliceTabs = document.createElement("div");
-    sliceTabs.className = "cube-tabs";
-
-    view.sliceValues.forEach(function(value) {
-      const tab = document.createElement("button");
-      tab.type = "button";
-      tab.className = "cube-tab";
-      tab.textContent = view.sliceLabel(value);
-      tab.classList.toggle("selected", value === slice);
-
-      tab.addEventListener("click", function() {
-        if (slice === value) return;
-        slice = value;
-        renderView();
-        updateActiveClueDisplay();
-      });
-
-      sliceTabs.appendChild(tab);
-    });
-
-    crossword.appendChild(sliceTabs);
+    crossword.appendChild(backButton);
 
     /* 盤面 */
     const grid = document.createElement("div");
@@ -313,6 +303,125 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     crossword.appendChild(buildViewClues(view));
 
     updateSelectionUI();
+  }
+
+  /* ===== 3D立方体表示 ===== */
+
+  function buildCubeStage(view) {
+    const stage = document.createElement("div");
+    stage.className = "cube-stage";
+
+    const solid = document.createElement("div");
+    solid.className = "cube-solid";
+
+    if (cubeMode === "solid") {
+      /* 見えている3面 = 上面(xy)・正面(zx)・左面(yz) */
+      solid.appendChild(buildFace(
+        "xy",
+        `rotateX(90deg) translateZ(${CUBE_HALF}px)`,
+        "xy",
+        size // 上面 = z最大（1層目）
+      ));
+
+      solid.appendChild(buildFace(
+        "zx",
+        `translateZ(${CUBE_HALF}px)`,
+        "zx",
+        1 // 正面 = y=1
+      ));
+
+      solid.appendChild(buildFace(
+        "yz",
+        `rotateY(-90deg) translateZ(${CUBE_HALF}px)`,
+        "yz",
+        1 // 左面 = x=1
+      ));
+    } else {
+      view.sliceValues.forEach(function(value, index) {
+        solid.appendChild(buildPlate(view, value, index));
+      });
+    }
+
+    stage.appendChild(solid);
+    return stage;
+  }
+
+  function buildFace(planeName, transform, label, outerSlice) {
+    const face = document.createElement("div");
+    face.className = "cube-face";
+    face.style.transform = transform;
+
+    fillMiniCells(face, planeName, outerSlice);
+
+    const faceLabel = document.createElement("span");
+    faceLabel.className = "cube-face-label";
+    faceLabel.textContent = label;
+    face.appendChild(faceLabel);
+
+    face.addEventListener("click", function() {
+      plane = planeName;
+      slice = outerSlice;
+      cubeMode = "sliced";
+      renderView();
+      updateActiveClueDisplay();
+    });
+
+    return face;
+  }
+
+  function buildPlate(view, value, index) {
+    const plate = document.createElement("div");
+    plate.className = "cube-plate";
+    plate.classList.toggle("selected", value === slice);
+
+    const offset = (index - (size - 1) / 2) * CUBE_STEP;
+
+    if (plane === "xy") {
+      plate.style.transform =
+        `translateY(${offset}px) rotateX(90deg)`;
+    } else if (plane === "zx") {
+      plate.style.transform = `translateZ(${offset}px)`;
+    } else {
+      plate.style.transform =
+        `translateX(${offset}px) rotateY(-90deg)`;
+    }
+
+    fillMiniCells(plate, plane, value);
+
+    plate.addEventListener("click", function() {
+      if (slice !== value) {
+        slice = value;
+        renderView();
+        updateActiveClueDisplay();
+      }
+    });
+
+    return plate;
+  }
+
+  function fillMiniCells(container, planeName, sliceValue) {
+    const view = getViewConfig(planeName);
+
+    view.rowValues.forEach(function(rowValue) {
+      view.colValues.forEach(function(colValue) {
+        const cell = {};
+        cell[view.sliceAxis] = sliceValue;
+        cell[view.rowAxis] = rowValue;
+        cell[view.colAxis] = colValue;
+
+        const mini = document.createElement("span");
+        mini.className = "cube-mini-cell";
+
+        if (answerAt(cell) === null) {
+          mini.classList.add("cube-mini-black");
+        } else {
+          mini.dataset.coord = coordKey(cell);
+          mini.textContent = values[coordKey(cell)] || "";
+        }
+
+        container.appendChild(mini);
+      });
+    });
   }
 
   function buildViewClues(view) {
@@ -485,6 +594,8 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       slice = fixed.z;
     }
 
+    cubeMode = "sliced";
+
     activeWord = {
       dir: dir,
       fixed: fixed,
@@ -549,11 +660,16 @@ window.PuzzleTypes = window.PuzzleTypes || {};
   function setValue(cell, char) {
     values[coordKey(cell)] = char;
 
-    const input = getInputByCoord(cell);
-
-    if (input) {
-      input.value = char;
-    }
+    /* 2D盤面のマスと立方体上のミニセルの両方へ反映 */
+    document
+      .querySelectorAll(`[data-coord="${coordKey(cell)}"]`)
+      .forEach(function(element) {
+        if (element.tagName === "INPUT") {
+          element.value = char;
+        } else if (element.classList.contains("cube-mini-cell")) {
+          element.textContent = char;
+        }
+      });
   }
 
   function inputCharacter(char) {
@@ -657,6 +773,12 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       });
 
     document
+      .querySelectorAll(".cube-mini-cell")
+      .forEach(function(mini) {
+        mini.classList.remove("active", "current");
+      });
+
+    document
       .querySelectorAll(".cube-view-clues li, #hintsBox li")
       .forEach(function(item) {
         item.classList.remove("selected-clue");
@@ -671,6 +793,14 @@ window.PuzzleTypes = window.PuzzleTypes || {};
         if (wrapper) {
           wrapper.classList.add("active-clue");
         }
+
+        document
+          .querySelectorAll(
+            `.cube-mini-cell[data-coord="${coordKey(cell)}"]`
+          )
+          .forEach(function(mini) {
+            mini.classList.add("active");
+          });
       });
 
       const fixedJson = JSON.stringify(activeWord.fixed);
@@ -695,6 +825,14 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       if (wrapper) {
         wrapper.classList.add("current-cell");
       }
+
+      document
+        .querySelectorAll(
+          `.cube-mini-cell[data-coord="${coordKey(currentCell)}"]`
+        )
+        .forEach(function(mini) {
+          mini.classList.add("current");
+        });
     }
   }
 

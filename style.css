@@ -1171,35 +1171,118 @@ h1 {
    立体クロスワード
 ======================================== */
 
-.cube-tabs {
+/* 3D立方体（面・層の選択） */
+.cube-stage {
+  height: 260px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
   justify-content: center;
-  margin: 12px 0 4px;
+  margin: 10px auto 0;
+  perspective: 900px;
 }
 
-.cube-tab {
-  min-height: 34px;
-  padding: 4px 16px;
+.cube-solid {
+  position: relative;
+  width: 102px;
+  height: 102px;
+  transform-style: preserve-3d;
+  transform: rotateX(-28deg) rotateY(45deg);
+}
+
+.cube-face,
+.cube-plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 6px;
+  cursor: pointer;
+  backface-visibility: hidden;
+}
+
+.cube-plate {
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.cube-plate.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-mid);
+}
+
+.cube-mini-cell {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
   font-size: 13px;
+  font-weight: 800;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.cube-mini-cell.cube-mini-black {
+  background: #232633;
+  border-color: #232633;
+}
+
+.cube-mini-cell.active {
+  background: var(--accent-soft);
+}
+
+.cube-mini-cell.current {
+  background: var(--accent-mid);
+}
+
+.cube-face-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(79, 93, 213, 0.9);
+  font-size: 22px;
+  font-weight: 800;
+  background: rgba(238, 240, 252, 0.55);
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.cube-face:hover .cube-face-label {
+  background: rgba(238, 240, 252, 0.82);
+}
+
+.cube-caption {
+  margin: 6px 0 10px;
   color: var(--ink-soft);
+  text-align: center;
+  font-size: 13px;
+}
+
+.cube-back-button {
+  display: block;
+  margin: 0 auto 6px;
+  padding: 7px 16px;
+  color: var(--ink-soft);
+  font-size: 13px;
   background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
-.cube-tab:hover {
-  border-color: var(--accent-mid);
-}
-
-.cube-tab.selected {
+.cube-back-button:hover {
   color: var(--accent);
+  border-color: var(--accent-mid);
   background: var(--accent-soft);
-  border-color: var(--accent);
-  font-weight: 800;
 }
 
 .cube-grid {
