@@ -454,6 +454,34 @@ h1 {
 .active-clue-section {
   width: min(900px, 100%);
   margin: 0 auto 14px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.active-clue-display {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#scrollToBoardButton {
+  flex: 0 0 auto;
+  padding: 0 14px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-mid);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+#scrollToBoardButton:hover {
+  background: var(--accent-mid);
+  border-color: var(--accent);
 }
 
 .active-clue-display {

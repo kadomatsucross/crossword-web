@@ -235,6 +235,25 @@ function initializePuzzlePage() {
 
   checkButton.addEventListener("click", checkCurrentPuzzleAnswer);
   resetButton.addEventListener("click", resetCurrentPuzzle);
+
+  /* カギ一覧などから盤面（選択中のマス）へ戻るボタン */
+  const scrollButton =
+    document.getElementById("scrollToBoardButton");
+
+  if (scrollButton) {
+    scrollButton.addEventListener("click", function() {
+      const target =
+        document.querySelector(".cell-wrapper.current-cell") ||
+        document.getElementById("crossword");
+
+      if (target) {
+        target.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }
+    });
+  }
 }
 
 function getCurrentPuzzleHandler() {
