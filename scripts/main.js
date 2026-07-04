@@ -174,7 +174,8 @@ function initializePuzzlePage() {
     backLink.href = backLink
       .getAttribute("href")
       .replace("mode=all", "mode=category");
-    backLink.textContent = "カテゴリに戻る";
+    backLink.setAttribute("aria-label", "カテゴリに戻る");
+    backLink.title = "カテゴリに戻る";
   }
 
   /* 個別ページ（play/XXXXX.html）は body の data-puzzle-id を持つ */

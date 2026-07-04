@@ -2,23 +2,29 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4f5dd5">
   <title>00001 3×3夏クロスワード① | クロスワードWeb</title>
-  <link rel="stylesheet" href="../style.css?v=20260704-2">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../style.css?v=20260704-3">
 </head>
 
 <body data-page="puzzle" data-puzzle-id="00001">
-  <main class="page-shell puzzle-page">
+  <header class="app-bar">
     <a
       id="backToSearchLink"
-      class="back-link"
+      class="app-bar-back"
       href="../search.html?mode=all"
-    >
-      一覧に戻る
-    </a>
+      aria-label="一覧に戻る"
+    >←</a>
 
-    <h1 id="puzzleTitle"></h1>
+    <h1 id="puzzleTitle" class="app-bar-title"></h1>
 
+    <span class="app-bar-spacer" aria-hidden="true"></span>
+  </header>
+
+  <main class="page-shell puzzle-page">
     <section
       id="puzzleDescription"
       class="puzzle-description hidden"

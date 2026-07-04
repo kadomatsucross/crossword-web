@@ -2,16 +2,21 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4f5dd5">
   <title>クロスワードを探す</title>
-  <link rel="stylesheet" href="style.css?v=20260704-2">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css?v=20260704-3">
 </head>
 <body data-page="search">
+  <header class="app-bar">
+    <a class="app-bar-back" href="index.html" aria-label="トップに戻る">←</a>
+    <h1 class="app-bar-title" id="searchPageTitle">クロスワードを探す</h1>
+    <span class="app-bar-spacer" aria-hidden="true"></span>
+  </header>
+
   <main class="page-shell">
-    <a class="back-link" href="index.html">トップに戻る</a>
-
-    <h1 id="searchPageTitle">クロスワードを探す</h1>
-
     <section id="categorySection" class="hidden">
       <div id="categoryList" class="selection-list"></div>
     </section>
@@ -34,6 +39,6 @@
   <script src="puzzles/1.small/00002birthday-5x5-1.js"></script>
   <script src="puzzles/5.gimmick/00003yaminabe-3x3-1.js"></script>
 
-  <script src="scripts/main.js?v=20260704-2"></script>
+  <script src="scripts/main.js?v=20260704-3"></script>
 </body>
 </html>

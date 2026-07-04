@@ -67,28 +67,86 @@ h1 {
   letter-spacing: 0.03em;
 }
 
-.back-link {
-  display: inline-flex;
+/* アプリバー */
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
   align-items: center;
-  margin-bottom: 20px;
-  padding: 9px 18px;
-  color: var(--ink-soft);
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px
+    max(14px, env(safe-area-inset-right))
+    8px
+    max(14px, env(safe-area-inset-left));
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-bar-back {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 20px;
+  line-height: 1;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 999px;
-  box-shadow: var(--shadow-card);
+  border-radius: 50%;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
-.back-link:hover {
+.app-bar-back:hover {
   color: var(--accent);
   border-color: var(--accent-mid);
   background: var(--accent-soft);
 }
 
+.app-bar-title {
+  flex: 1 1 auto;
+  margin: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.app-bar-spacer {
+  flex: 0 0 40px;
+}
+
 /* トップ */
+.hero {
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+.hero-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.hero h1 {
+  margin: 16px 0 6px;
+}
+
+.hero-tagline {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
 .home-page {
   min-height: 100vh;
   display: flex;
@@ -103,16 +161,16 @@ h1 {
 }
 
 .home-menu-button {
-  min-height: 220px;
+  min-height: 200px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   padding: 28px;
   color: var(--ink);
   text-align: center;
   text-decoration: none;
-  font-size: clamp(24px, 4vw, 36px);
-  font-weight: 800;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -126,6 +184,22 @@ h1 {
   color: var(--accent);
   border-color: var(--accent-mid);
   box-shadow: var(--shadow-pop);
+}
+
+.home-menu-icon {
+  font-size: 42px;
+  line-height: 1;
+}
+
+.home-menu-label {
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 800;
+}
+
+.home-menu-sub {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* 検索 */
@@ -142,13 +216,14 @@ h1 {
   min-height: 62px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   margin: 0;
   padding: 14px 18px;
   color: var(--ink);
-  text-align: center;
+  text-align: left;
   text-decoration: none;
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 600;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -157,22 +232,37 @@ h1 {
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 
+.selection-button::after {
+  content: "›";
+  flex: 0 0 auto;
+  margin-left: 12px;
+  color: var(--line-strong);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .selection-button:hover {
   color: var(--accent);
   border-color: var(--accent-mid);
   background: var(--accent-soft);
 }
 
-.selection-button.cleared {
-  background: var(--ok-bg);
-  border-color: var(--ok-line);
+.selection-button:hover::after {
+  color: var(--accent);
 }
 
 .selection-button.cleared::after {
-  content: " ✓";
-  margin-left: 8px;
+  content: "✓";
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--ok-line);
-  font-weight: 800;
+  font-size: 16px;
+  background: var(--ok-bg);
+  border-radius: 50%;
 }
 
 .secondary-button {
@@ -723,8 +813,9 @@ h1 {
   }
 
   .active-clue-section {
+    /* アプリバー（56px＋境界線）の下に吸着させる */
     position: sticky;
-    top: 0;
+    top: 60px;
     z-index: 30;
     margin-bottom: 8px;
   }
