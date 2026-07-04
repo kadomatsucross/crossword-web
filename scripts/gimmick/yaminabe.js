@@ -389,7 +389,31 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       return;
     }
 
-    const input = getInput(currentCell.row, currentCell.col);
+    let input = getInput(currentCell.row, currentCell.col);
+
+    /*
+     * 入力直後はカーソルが次のマスに進んでいるため、
+     * 現在マスが空なら直前のマスに適用する（スマホIMEと同じ挙動）
+     */
+    if (input && !input.value) {
+      const previousRow =
+        direction === "across"
+          ? currentCell.row
+          : currentCell.row - 1;
+
+      const previousCol =
+        direction === "across"
+          ? currentCell.col - 1
+          : currentCell.col;
+
+      if (previousRow >= 0 && previousCol >= 0) {
+        const previous = getInput(previousRow, previousCol);
+
+        if (previous && previous.value) {
+          input = previous;
+        }
+      }
+    }
 
     if (input) {
       input.value = map[input.value] || input.value;

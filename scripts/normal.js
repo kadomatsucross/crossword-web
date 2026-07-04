@@ -426,10 +426,34 @@ window.PuzzleTypes = window.PuzzleTypes || {};
 
     if (!currentCellPosition) return;
 
-    const input = getInput(
+    let input = getInput(
       currentCellPosition.row,
       currentCellPosition.col
     );
+
+    /*
+     * 入力直後はカーソルが次のマスに進んでいるため、
+     * 現在マスが空なら直前のマスに適用する（スマホIMEと同じ挙動）
+     */
+    if (input && !input.value) {
+      const index = activeCells.findIndex(function(cell) {
+        return (
+          cell.row === currentCellPosition.row &&
+          cell.col === currentCellPosition.col
+        );
+      });
+
+      if (index > 0) {
+        const previous = getInput(
+          activeCells[index - 1].row,
+          activeCells[index - 1].col
+        );
+
+        if (previous && previous.value) {
+          input = previous;
+        }
+      }
+    }
 
     if (input) {
       input.value = map[input.value] || input.value;
