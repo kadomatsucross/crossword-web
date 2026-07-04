@@ -20,7 +20,7 @@ crossword-web/
 │   ├── main.js                 # 共通ロジック（ページ判定・パズル読み込み・検索）
 │   ├── keyboard.js             # カスタムキーボード（フリック／50音／物理キーボード）
 │   ├── normal.js               # 通常クロスワード処理
-│   ├── cube.js                 # 立体クロスワード（未実装）
+│   ├── cube.js                 # 立体クロスワード処理
 │   └── gimmick/
 │       └── yaminabe.js         # 闇鍋クロスワード処理
 └── puzzles/
@@ -56,7 +56,7 @@ index.html → search.html?mode=all|category → play/XXXXX.html
 ```js
 window.PuzzleTypes.normal = { render, check, reset };
 window.PuzzleTypes.gimmick = { render, check, reset };  // 闇鍋
-window.PuzzleTypes.cube   = { render, check, reset };  // 未実装
+window.PuzzleTypes.cube   = { render, check, reset };  // 立体
 ```
 
 `main.js` が `puzzle.type` を見て対応ハンドラを呼び出す。
@@ -164,6 +164,45 @@ window.puzzles.push({
   finalWordAnswer: "キーワード"
 });
 ```
+
+### 立体クロスワード（type: "cube"）
+
+```js
+window.puzzles.push({
+  id: "00005",
+  type: "cube",
+  category: "4.cube",
+  title: "タイトル",
+  size: 3,                // N×N×N のN
+  description: "ルール説明文",  // 省略可
+
+  /*
+   * 座標系: x=左→右 / y=手前(1)→奥(N) / z=下(1)→上(N)
+   * 1層目 = 最上層（z=N）
+   * grid は上の層から記述。各層は先頭行が y=N、先頭列が x=1
+   * 読みの向き: x語 = x1→xN / y語 = yN→y1 / z語 = zN→z1
+   */
+  grid: [
+    [ // z=N（1層目）
+      ["ア", "オ", "イ"], // y=N
+      ...
+    ],
+    ...
+  ],
+
+  // カギは方向別。固定座標2つで語を特定する。clue空文字は「未設定」表示
+  clues: {
+    x: [{ z: 3, y: 3, clue: "..." }, ...],
+    y: [{ z: 3, x: 1, clue: "..." }, ...],
+    z: [{ y: 3, x: 1, clue: "..." }, ...]
+  }
+});
+```
+
+- 入力値は座標キーで一元管理され、平面（xy/zx/yz）や層を切り替えても同じマスは共有される
+- 盤面の各マスに座標ラベル (x,y,z) を表示
+- カギ一覧（`#hintsBox`）はcube.jsが3方向グループで独自に描画する
+- キーワード（finalWord）機能は未対応
 
 ## カテゴリ一覧
 

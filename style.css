@@ -1167,6 +1167,129 @@ h1 {
 }
 
 
+/* ========================================
+   立体クロスワード
+======================================== */
+
+.cube-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 12px 0 4px;
+}
+
+.cube-tab {
+  min-height: 34px;
+  padding: 4px 16px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.cube-tab:hover {
+  border-color: var(--accent-mid);
+}
+
+.cube-tab.selected {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 800;
+}
+
+.cube-grid {
+  display: grid;
+  gap: 2px;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.cell-coord {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  z-index: 2;
+  font-size: 8px;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.cube-view-clues {
+  width: min(560px, 100%);
+  margin: 10px auto;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.cube-view-clues h3 {
+  margin: 4px 0 8px;
+  font-size: 15px;
+}
+
+.cube-view-clues h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.cube-view-clues ul {
+  margin: 0;
+  padding-left: 4px;
+  list-style: none;
+}
+
+.cube-hint-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.cube-hint-columns ul {
+  padding-left: 4px;
+  list-style: none;
+}
+
+.cube-view-clues li,
+.cube-hint-columns li {
+  margin-bottom: 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.cube-view-clues li:hover,
+.cube-hint-columns li:hover {
+  background: #f4f5f9;
+}
+
+.cube-view-clues li.selected-clue,
+.cube-hint-columns li.selected-clue {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 800;
+}
+
+.clue-missing {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .cube-hint-columns {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+
 /* =========================================================
    デスクトップ版キーボード配置（画面右下のフローティング）
    ========================================================= */
