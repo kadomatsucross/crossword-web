@@ -25,19 +25,19 @@ window.puzzles.push({
     ["A", null, null]
   ],
 
-  finalWordHint: "A・B・Cの文字を順に読むと出てくる飲み物は？（英単語）",
+  finalWordHint: "A・B・Cの文字を順に読むと？（英単語）",
   finalWordAnswer: "TEA",
 
   hints: {
     across: [
       "1. Something you carry things in",
-      "4. What you get if you cool water (or add one dot to 水)",
-      "5. What \"X\" means in Roman numerals"
+      "4. what do you get if you cool water or add one dot to water",
+      "5. O→T→H→T→TT→HT… What does the second “T” from the left stand for?"
     ],
     down: [
-      "1. Put eight of these together and they sound ready to bite",
-      "2. Stronger than a king but weaker than a two",
-      "3. Short for \"generate\""
+      "1. when you put eight of them together, they come to bite you",
+      "2. stronger than a king but weaker than a two",
+      "3. Verb meaning “to produce or create,” for short"
     ]
   }
 });
