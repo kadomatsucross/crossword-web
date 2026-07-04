@@ -25,6 +25,8 @@ window.PuzzleTypes = window.PuzzleTypes || {};
   let cubeMode = "solid"; // "solid"=立方体から面を選ぶ / "sliced"=分解図で層を選ぶ
   let activeWord = null;
   let currentCell = null;
+  let finalWordInput = null;
+  let keyboardTarget = "cell";
   let memoSaveTimer = null;
 
   /* 3D表示の寸法(px) */
@@ -168,16 +170,14 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     cubeMode = "solid";
     activeWord = null;
     currentCell = null;
+    finalWordInput = null;
+    keyboardTarget = "cell";
 
     puzzleTitle.textContent = puzzle.title;
     message.textContent = "";
 
     renderDescription();
-
-    const keywordPanel = document.getElementById("keywordPanel");
-    if (keywordPanel) {
-      keywordPanel.classList.add("hidden");
-    }
+    renderKeywordPanel();
 
     crossword.style.display = "block";
     renderView();
@@ -303,6 +303,58 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     crossword.appendChild(buildViewClues(view));
 
     updateSelectionUI();
+  }
+
+  /* ===== キーワード ===== */
+
+  function renderKeywordPanel() {
+    const panel = document.getElementById("keywordPanel");
+
+    finalWordArea.innerHTML = "";
+
+    if (!puzzle.finalWordAnswer) {
+      if (panel) {
+        panel.classList.add("hidden");
+      }
+      return;
+    }
+
+    if (panel) {
+      panel.classList.remove("hidden");
+    }
+
+    const box = document.createElement("div");
+    box.className = "final-word-box";
+
+    const title = document.createElement("h4");
+    title.textContent = "最後のキーワード";
+
+    box.appendChild(title);
+
+    if (puzzle.finalWordHint) {
+      const hint = document.createElement("p");
+      hint.textContent = puzzle.finalWordHint;
+      box.appendChild(hint);
+    }
+
+    finalWordInput = document.createElement("input");
+    finalWordInput.className = "final-word-input";
+    finalWordInput.placeholder = "ここを選択して入力";
+    finalWordInput.readOnly = true;
+    finalWordInput.inputMode = "none";
+    finalWordInput.maxLength =
+      Array.from(puzzle.finalWordAnswer).length;
+
+    finalWordInput.addEventListener("click", function() {
+      keyboardTarget = "finalWord";
+      finalWordInput.classList.add("keyboard-target");
+      updateSelectionUI();
+      updateActiveClueDisplay();
+      openKeyboard(finalWordInput);
+    });
+
+    box.appendChild(finalWordInput);
+    finalWordArea.appendChild(box);
   }
 
   /* ===== 3D立方体表示 ===== */
@@ -547,6 +599,12 @@ window.PuzzleTypes = window.PuzzleTypes || {};
   /* ===== 選択・移動 ===== */
 
   function selectCell(cell, view) {
+    keyboardTarget = "cell";
+
+    if (finalWordInput) {
+      finalWordInput.classList.remove("keyboard-target");
+    }
+
     const sameCell =
       currentCell && coordKey(currentCell) === coordKey(cell);
 
@@ -620,6 +678,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
   }
 
   function moveCurrentCell(offset) {
+    if (keyboardTarget === "finalWord") return;
     if (!activeWord || !currentCell) return;
 
     const index = activeWord.cells.findIndex(function(cell) {
@@ -673,6 +732,19 @@ window.PuzzleTypes = window.PuzzleTypes || {};
   }
 
   function inputCharacter(char) {
+    if (keyboardTarget === "finalWord") {
+      if (!finalWordInput) return;
+
+      const chars = Array.from(finalWordInput.value);
+
+      if (chars.length < finalWordInput.maxLength) {
+        chars.push(char);
+        finalWordInput.value = chars.join("");
+      }
+
+      return;
+    }
+
     if (!currentCell) return;
 
     setValue(currentCell, char);
@@ -680,6 +752,15 @@ window.PuzzleTypes = window.PuzzleTypes || {};
   }
 
   function deleteCharacter() {
+    if (keyboardTarget === "finalWord") {
+      if (!finalWordInput) return;
+
+      const chars = Array.from(finalWordInput.value);
+      chars.pop();
+      finalWordInput.value = chars.join("");
+      return;
+    }
+
     if (!currentCell) return;
 
     if (values[coordKey(currentCell)]) {
@@ -705,7 +786,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       ソ: "ゾ", ゾ: "ソ",
       タ: "ダ", ダ: "タ",
       チ: "ヂ", ヂ: "チ",
-      ツ: "ヅ", ヅ: "ツ",
+      ツ: "ッ", ッ: "ヅ", ヅ: "ツ",
       テ: "デ", デ: "テ",
       ト: "ド", ド: "ト",
       ハ: "バ", バ: "パ", パ: "ハ",
@@ -713,7 +794,14 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       フ: "ブ", ブ: "プ", プ: "フ",
       ヘ: "ベ", ベ: "ペ", ペ: "ヘ",
       ホ: "ボ", ボ: "ポ", ポ: "ホ",
-      ウ: "ヴ", ヴ: "ウ"
+      ウ: "ゥ", ゥ: "ヴ", ヴ: "ウ",
+      ア: "ァ", ァ: "ア",
+      イ: "ィ", ィ: "イ",
+      エ: "ェ", ェ: "エ",
+      オ: "ォ", ォ: "オ",
+      ヤ: "ャ", ャ: "ヤ",
+      ユ: "ュ", ュ: "ユ",
+      ヨ: "ョ", ョ: "ヨ"
     });
   }
 
@@ -728,6 +816,18 @@ window.PuzzleTypes = window.PuzzleTypes || {};
   }
 
   function transformCurrentCharacter(map) {
+    if (keyboardTarget === "finalWord") {
+      if (!finalWordInput) return;
+
+      const chars = Array.from(finalWordInput.value);
+      if (chars.length === 0) return;
+
+      const lastIndex = chars.length - 1;
+      chars[lastIndex] = map[chars[lastIndex]] || chars[lastIndex];
+      finalWordInput.value = chars.join("");
+      return;
+    }
+
     if (!currentCell) return;
 
     let target = currentCell;
@@ -842,6 +942,12 @@ window.PuzzleTypes = window.PuzzleTypes || {};
 
     if (!display) return;
 
+    if (keyboardTarget === "finalWord") {
+      display.textContent =
+        `最後のキーワード　${puzzle.finalWordHint || ""}`;
+      return;
+    }
+
     if (!activeWord) {
       display.textContent = "マスまたはカギを選択してください";
       return;
@@ -886,9 +992,25 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       });
     });
 
-    if (allCorrect) {
+    const keywordCorrect =
+      !puzzle.finalWordAnswer ||
+      (finalWordInput &&
+        finalWordInput.value === puzzle.finalWordAnswer);
+
+    if (finalWordInput) {
+      finalWordInput.classList.toggle("correct", keywordCorrect);
+      finalWordInput.classList.toggle(
+        "incorrect",
+        !keywordCorrect
+      );
+    }
+
+    if (allCorrect && keywordCorrect) {
       markPuzzleAsCleared(puzzle);
       message.textContent = "正解です！立体クロスワード完成！";
+    } else if (allCorrect) {
+      message.textContent =
+        "盤面は正解です。最後のキーワードを確認してください。";
     } else {
       message.textContent =
         "まだ間違いがあります。（判定は全ての層に対して行われます）";
