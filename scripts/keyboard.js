@@ -66,8 +66,16 @@
     ltu: "ッ", xtu: "ッ", ltsu: "ッ"
   };
 
+  /* 英語キーボード（QWERTY配列） */
+  const ENGLISH_KEY_ROWS = [
+    ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+    ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+    ["Z", "X", "C", "V", "B", "N", "M"]
+  ];
+
   let handlers = {};
   let initialized = false;
+  let language = "ja";
   let activeFlickKey = null;
   let flickStartX = 0;
   let flickStartY = 0;
@@ -108,6 +116,16 @@
 
   function setHandlers(nextHandlers) {
     handlers = nextHandlers || {};
+  }
+
+  /* "en"で英語QWERTY、それ以外はかなキーボード */
+  function setLanguage(nextLanguage) {
+    language = nextLanguage === "en" ? "en" : "ja";
+    romajiBuffer = "";
+
+    if (initialized) {
+      render();
+    }
   }
 
   function show(targetElement) {
@@ -155,8 +173,16 @@
     const keyboard = document.getElementById("customKeyboard");
     if (!keyboard) return;
 
-    const mode = getMode();
     keyboard.innerHTML = "";
+
+    if (language === "en") {
+      keyboard.className = "custom-keyboard english-keyboard";
+      updateModeButtons(null);
+      renderEnglishKeyboard(keyboard);
+      return;
+    }
+
+    const mode = getMode();
     keyboard.className = `custom-keyboard ${mode}-keyboard`;
 
     updateModeButtons(mode);
@@ -172,6 +198,12 @@
   function updateModeButtons(mode) {
     const flickButton = document.getElementById("flickModeButton");
     const gridButton = document.getElementById("gridModeButton");
+    const modeArea = document.querySelector(".keyboard-mode-area");
+
+    /* 英語ではフリック/50音の切替は意味がないため隠す */
+    if (modeArea) {
+      modeArea.classList.toggle("hidden", mode === null);
+    }
 
     if (flickButton) {
       flickButton.classList.toggle("selected", mode === "flick");
@@ -180,6 +212,53 @@
     if (gridButton) {
       gridButton.classList.toggle("selected", mode === "grid");
     }
+  }
+
+  function renderEnglishKeyboard(keyboard) {
+    ENGLISH_KEY_ROWS.forEach(function(row, rowIndex) {
+      const rowElement = document.createElement("div");
+      rowElement.className = `qwerty-row qwerty-row-${rowIndex + 1}`;
+
+      row.forEach(function(char) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "kana-key letter-key";
+        button.textContent = char;
+
+        button.addEventListener("click", function() {
+          callHandler("input", char);
+        });
+
+        rowElement.appendChild(button);
+      });
+
+      if (rowIndex === ENGLISH_KEY_ROWS.length - 1) {
+        const deleteButton = createControlButton("⌫", function() {
+          callHandler("delete");
+        });
+        deleteButton.classList.add("qwerty-delete");
+        rowElement.appendChild(deleteButton);
+      }
+
+      keyboard.appendChild(rowElement);
+    });
+
+    const controlRow = document.createElement("div");
+    controlRow.className = "keyboard-control-row english-control-row";
+
+    controlRow.appendChild(
+      createControlButton("←", function() {
+        callHandler("previous");
+      })
+    );
+
+    controlRow.appendChild(
+      createControlButton("→", function() {
+        callHandler("next");
+      })
+    );
+
+    keyboard.appendChild(controlRow);
   }
 
   function renderGridKeyboard(keyboard) {
@@ -475,7 +554,7 @@
       return;
     }
 
-    if (key === "-" || key === "ー") {
+    if (language === "ja" && (key === "-" || key === "ー")) {
       event.preventDefault();
       flushPendingN();
       emitKana("ー");
@@ -484,6 +563,13 @@
 
     if (/^[a-zA-Z]$/.test(key)) {
       event.preventDefault();
+
+      /* 英語はローマ字変換せず大文字でそのまま入力 */
+      if (language === "en") {
+        emitKana(key.toUpperCase());
+        return;
+      }
+
       romajiBuffer += key.toLowerCase();
       consumeRomajiBuffer();
     }
@@ -616,6 +702,7 @@
   window.CrosswordKeyboard = {
     initialize: initialize,
     setHandlers: setHandlers,
+    setLanguage: setLanguage,
     show: show,
     hide: hide
   };

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4f5dd5">
+  <title>00004 3×3英語クロスワード① | かどまつのクロスワード置き場</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../style.css?v=20260704-6">
+</head>
+
+<body data-page="puzzle" data-puzzle-id="00004">
+  <header class="app-bar">
+    <a
+      id="backToSearchLink"
+      class="app-bar-back"
+      href="../search.html?mode=all"
+      aria-label="一覧に戻る"
+    >←</a>
+
+    <h1 id="puzzleTitle" class="app-bar-title"></h1>
+
+    <span class="app-bar-spacer" aria-hidden="true"></span>
+  </header>
+
+  <main class="page-shell puzzle-page">
+    <section
+      id="puzzleDescription"
+      class="puzzle-description hidden"
+    ></section>
+
+    <section class="active-clue-section">
+      <div id="activeClueDisplay" class="active-clue-display">
+        マスまたはカギを選択してください
+      </div>
+    </section>
+
+    <div id="normalGameLayout">
+      <section id="normalBoardPanel">
+        <div id="crossword"></div>
+
+        <section id="keywordPanel" class="keyword-panel">
+          <div id="finalWordArea"></div>
+        </section>
+
+        <div class="buttons">
+          <button id="checkButton" type="button">
+            答え合わせ
+          </button>
+
+          <button id="resetButton" type="button">
+            リセット
+          </button>
+        </div>
+
+        <p id="message"></p>
+      </section>
+    </div>
+
+    <section class="hints" id="hintsBox">
+      <h2>ヒント</h2>
+
+      <div class="hint-columns">
+        <section>
+          <h3 id="acrossHintTitle">ヨコのカギ</h3>
+          <ul id="acrossHints"></ul>
+        </section>
+
+        <section>
+          <h3 id="downHintTitle">タテのカギ</h3>
+          <ul id="downHints"></ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="user-memo-box">
+      <div class="user-memo-header">
+        <h2>メモ</h2>
+
+        <button id="clearMemoButton" type="button">
+          消去
+        </button>
+      </div>
+
+      <textarea
+        id="userMemo"
+        class="user-memo"
+        placeholder="候補の言葉や気づいたことを自由に書けます。"
+      ></textarea>
+
+      <p id="memoSaveStatus" class="memo-save-status"></p>
+    </section>
+  </main>
+
+  <section
+    id="keyboardPanel"
+    class="keyboard-panel hidden"
+    aria-label="文字入力キーボード"
+  >
+    <div class="keyboard-panel-header">
+      <div class="keyboard-mode-area">
+        <button id="flickModeButton" type="button">
+          フリック
+        </button>
+
+        <button id="gridModeButton" type="button">
+          50音
+        </button>
+      </div>
+
+      <button
+        id="closeKeyboardButton"
+        class="close-keyboard-button"
+        type="button"
+      >
+        閉じる
+      </button>
+    </div>
+
+    <div id="customKeyboard" class="custom-keyboard"></div>
+  </section>
+
+  <!-- 問題データ（このページの分だけ） -->
+  <script src="../puzzles/6.english/00004english-3x3-1.js"></script>
+
+  <!-- 共通キーボード -->
+  <script src="../scripts/keyboard.js?v=20260704-6"></script>
+
+  <!-- 問題タイプ別処理 -->
+  <script src="../scripts/normal.js?v=20260704-5"></script>
+  <script src="../scripts/gimmick/yaminabe.js?v=20260704-5"></script>
+  <script src="../scripts/cube.js"></script>
+
+  <!-- 共通処理 -->
+  <script src="../scripts/main.js?v=20260704-6"></script>
+</body>
+</html>

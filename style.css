@@ -702,6 +702,7 @@ h1 {
 }
 
 .close-keyboard-button {
+  margin-left: auto;
   background: #f5f6f9;
 }
 
@@ -787,6 +788,40 @@ h1 {
 .keyboard-control-key {
   height: 40px;
   font-size: 14px;
+}
+
+/* 英語（QWERTY） */
+.qwerty-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+  width: min(100%, 480px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.qwerty-row .kana-key {
+  flex: 1 1 0;
+  height: 44px;
+  font-size: 16px;
+}
+
+.qwerty-row-2 {
+  padding: 0 4.5%;
+}
+
+.qwerty-row-3 {
+  padding-left: 4.5%;
+}
+
+.qwerty-row .qwerty-delete {
+  flex: 1.5 1 0;
+  height: 44px;
+  font-size: 16px;
+}
+
+.english-control-row {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .kana-key:active,

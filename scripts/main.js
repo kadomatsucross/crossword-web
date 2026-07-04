@@ -224,6 +224,11 @@ function initializePuzzlePage() {
 
   if (window.CrosswordKeyboard) {
     window.CrosswordKeyboard.initialize();
+
+    /* 英語カテゴリでは英語キーボードに切り替える */
+    window.CrosswordKeyboard.setLanguage(
+      currentPuzzle.category === "6.english" ? "en" : "ja"
+    );
   }
 
   renderCurrentPuzzle();

@@ -67,10 +67,15 @@ window.PuzzleTypes.cube   = { render, check, reset };  // 未実装
 - `window.CrosswordKeyboard.setHandlers({...})` — 入力ハンドラを登録
 - `window.CrosswordKeyboard.show(targetElement)` — 表示
 - `window.CrosswordKeyboard.hide()` — 非表示
+- `window.CrosswordKeyboard.setLanguage("en" | "ja")` — キーボード言語切替。
+  `main.js` がカテゴリ `6.english` のとき "en" を渡す。
+  英語ではQWERTY配列になり、フリック/50音の切替ボタンは非表示。
+  文字は大文字で入力される（データの `grid` も大文字で書くこと）
 - フリック／50音グリッドを `localStorage` で記憶
 - 物理キーボード対応: ローマ字→カタカナ変換（`kya`→キ+ャ等の複数文字は1マスずつ入力）、
   矢印キーでマス移動、Backspace/Deleteで削除、`-`で長音、Escで閉じる。
-  パネル表示中のみ有効。メモ欄などへの通常入力は妨げない
+  パネル表示中のみ有効。メモ欄などへの通常入力は妨げない。
+  英語モード時はローマ字変換せず、タイプした文字を大文字でそのまま入力
 
 ### クリア状態の保存
 
