@@ -23,7 +23,7 @@ window.puzzles.push({
 
   wordLetters: [
     [null, null, null, "C"],
-    [null, null, null, "D"],
+    [null, "D", null, null],
     [null, null, "A", null],
     ["B", null, null, null]
   ],
