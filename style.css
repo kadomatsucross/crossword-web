@@ -1461,3 +1461,8 @@ h1 {
 .puzzle-description{text-align:center;font-weight:700;margin:18px auto 4px;line-height:1.6}
 .cell-orange{background:#ffb15e}
 .cell-brown{background:#c97b4a}
+
+#crossword{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 500'><ellipse cx='285' cy='28' rx='55' ry='18' fill='%234c8a4f' transform='rotate(-18 285 28)'/><ellipse cx='225' cy='210' rx='205' ry='95' fill='%23fffdf6' stroke='%23d8c3a5'/><ellipse cx='225' cy='350' rx='215' ry='100' fill='%23fff8ea' stroke='%23d8c3a5'/><rect x='55' y='405' width='340' height='42' rx='10' fill='%23a85f35'/><rect x='115' y='445' width='70' height='48' fill='%23a85f35'/><rect x='265' y='445' width='70' height='48' fill='%23a85f35'/></svg>") center/contain no-repeat;padding:18px 8px}
+.cell-wrapper{background:rgba(255,255,255,.82)}
+.cell-orange{background:rgba(255,177,94,.88)}
+.cell-brown{background:rgba(201,123,74,.9)}
