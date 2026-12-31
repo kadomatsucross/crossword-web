@@ -504,7 +504,7 @@ h1 {
   width: min(900px, 100%);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(320px, 1fr) minmax(340px, 430px);
+  grid-template-columns: minmax(320px, 560px); justify-content: center;
   gap: 24px;
   align-items: start;
 }
@@ -517,8 +517,8 @@ h1 {
 #crossword {
   display: grid;
   justify-content: center;
-  gap: 2px;
-  margin: 20px 0;
+  gap: 0;
+  margin: 12px 0;
 }
 
 .cell-wrapper,
@@ -1457,3 +1457,7 @@ h1 {
     box-shadow: var(--shadow-pop);
   }
 }
+
+.puzzle-description{text-align:center;font-weight:700;margin:18px auto 4px;line-height:1.6}
+.cell-orange{background:#ffb15e}
+.cell-brown{background:#c97b4a}

@@ -6,7 +6,18 @@ window.puzzles.push({
   category: "2.medium",
   title: "No.001 お正月クロスワード",
   size: 9,
-  description: "盤面は「鏡餅」のかたち。A〜Dに入る言葉を答えてね",
+  description: "かがみもちの形のクロスワードだよ。当てはめてできるお正月の風物詩は？",
+  cellColors: [
+    [null,null,null,"orange","orange","orange",null,null,null],
+    [null,null,null,"orange","orange",null,null,null,null],
+    [null,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null,null],
+    [null,"brown","brown","brown",null,"brown","brown","brown",null],
+    [null,null,null,"brown",null,"brown",null,null,null]
+  ],
 
   grid: [
     ["", "", "", "ハ", "カ", "マ", "", "", ""],
@@ -44,7 +55,7 @@ window.puzzles.push({
     [null, null, null, null, null, null, null, null, null]
   ],
 
-  finalWordHint: "A〜Dに入る言葉は？",
+  finalWordHint: "当てはめてできるお正月の風物詩は？",
   finalWordAnswer: "カドマツ",
 
   hints: {

@@ -39,8 +39,8 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       document.getElementById("puzzleDescription");
 
     if (descriptionArea) {
-      descriptionArea.innerHTML = "";
-      descriptionArea.classList.add("hidden");
+      descriptionArea.textContent = puzzle.description || "";
+      descriptionArea.classList.toggle("hidden", !puzzle.description);
     }
 
     resetHintTitles();
@@ -58,7 +58,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
         }
 
         const wrapper = document.createElement("div");
-        wrapper.className = "cell-wrapper";
+        wrapper.className = "cell-wrapper" + (puzzle.cellColors?.[rowIndex]?.[colIndex] ? " cell-" + puzzle.cellColors[rowIndex][colIndex] : "");
         wrapper.dataset.row = rowIndex;
         wrapper.dataset.col = colIndex;
 
