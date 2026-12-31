@@ -1049,6 +1049,7 @@ h1 {
 
 /* スマホ・タッチ端末 */
 @media (max-width: 900px), (pointer: coarse) {
+  :root{--cell-size:42px}
   .page-shell {
     width: min(100% - 16px, 700px);
     padding-top: 12px;
@@ -1462,7 +1463,7 @@ h1 {
 .cell-orange{background:#ffb15e}
 .cell-brown{background:#c97b4a}
 
-#crossword{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 500'><ellipse cx='320' cy='18' rx='52' ry='16' fill='%234c8a4f' transform='rotate(-18 320 18)'/><ellipse cx='225' cy='210' rx='205' ry='95' fill='%23fffdf6' stroke='%23d8c3a5'/><ellipse cx='225' cy='350' rx='215' ry='100' fill='%23fff8ea' stroke='%23d8c3a5'/><rect x='50' y='425' width='350' height='30' rx='10' fill='%23a85f35'/><rect x='128' y='452' width='52' height='46' fill='%23a85f35'/><rect x='270' y='452' width='52' height='46' fill='%23a85f35'/></svg>") center/contain no-repeat;padding:18px 8px}
+#crossword{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 500'><ellipse cx='320' cy='18' rx='52' ry='16' fill='%234c8a4f' transform='rotate(-18 320 18)'/><ellipse cx='225' cy='210' rx='205' ry='95' fill='%23fffdf6' stroke='%23d8c3a5'/><ellipse cx='225' cy='350' rx='215' ry='100' fill='%23fff8ea' stroke='%23d8c3a5'/><rect x='50' y='425' width='350' height='30' rx='10' fill='%23a85f35'/><rect x='128' y='452' width='52' height='46' fill='%23a85f35'/><rect x='270' y='452' width='52' height='46' fill='%23a85f35'/></svg>") center/100% 100% no-repeat;padding:18px 8px;width:fit-content;margin-left:auto;margin-right:auto}
 .cell-wrapper{background:rgba(255,255,255,.9)}
 .cell-orange{background:rgba(255,177,94,.95)}
 .cell-brown{background:rgba(201,123,74,.96)}

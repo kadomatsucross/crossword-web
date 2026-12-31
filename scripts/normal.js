@@ -46,7 +46,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     resetHintTitles();
     showKeywordPanel(true);
 
-    crossword.style.gridTemplateColumns = `repeat(${puzzle.size}, 50px)`;
+    crossword.style.gridTemplateColumns = `repeat(${puzzle.size}, var(--cell-size, 50px))`;
 
     puzzle.grid.forEach(function(row, rowIndex) {
       row.forEach(function(answer, colIndex) {
