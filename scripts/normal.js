@@ -169,7 +169,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     if (m) {
       const badge = document.createElement("span");
       badge.className = "clue-badge";
-      badge.textContent = m[1];
+      badge.textContent = String.fromCodePoint(0x2460 + Number(m[1]) - 1);
       li.appendChild(badge);
       li.appendChild(document.createTextNode(m[2]));
     } else li.textContent = hint;
