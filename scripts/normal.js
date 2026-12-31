@@ -153,13 +153,26 @@ window.PuzzleTypes = window.PuzzleTypes || {};
 
     box.appendChild(title);
     box.appendChild(hint);
+    const letters = document.createElement("div");
+    letters.className = "abcd-boxes";
+    ["A","B","C","D"].forEach(function(ch){
+      const b=document.createElement("span"); b.textContent=ch; letters.appendChild(b);
+    });
+    box.appendChild(letters);
     box.appendChild(finalWordInput);
     finalWordArea.appendChild(box);
   }
 
   function createHintItem(direction, hint) {
     const li = document.createElement("li");
-    li.textContent = hint;
+    const m = hint.match(/^(\d+)\.\s*(.*)$/);
+    if (m) {
+      const badge = document.createElement("span");
+      badge.className = "clue-badge";
+      badge.textContent = m[1];
+      li.appendChild(badge);
+      li.appendChild(document.createTextNode(m[2]));
+    } else li.textContent = hint;
 
     const clueNumber = getClueNumberFromHint(hint);
     li.dataset.direction = direction;
