@@ -50,9 +50,9 @@ window.PuzzleTypes = window.PuzzleTypes || {};
 
     puzzle.grid.forEach(function(row, rowIndex) {
       row.forEach(function(answer, colIndex) {
-        if (answer === null) {
+        if (answer === null || answer === "") {
           const blackCell = document.createElement("div");
-          blackCell.className = "black";
+          blackCell.className = answer === "" ? "empty-cell" : "black";
           crossword.appendChild(blackCell);
           return;
         }
@@ -275,7 +275,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
       row < puzzle.grid.length &&
       col >= 0 &&
       col < puzzle.grid[row].length &&
-      puzzle.grid[row][col] !== null
+      puzzle.grid[row][col] !== null && puzzle.grid[row][col] !== ""
     ) {
       cells.push({ row: row, col: col });
 
