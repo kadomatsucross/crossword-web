@@ -66,7 +66,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
         if (number !== null && number !== undefined) {
           const numberLabel = document.createElement("span");
           numberLabel.className = "clue-number";
-          numberLabel.textContent = number;
+          numberLabel.textContent = String.fromCodePoint(0x2460 + Number(number) - 1);
           wrapper.appendChild(numberLabel);
         }
 
