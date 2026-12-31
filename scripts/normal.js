@@ -156,7 +156,7 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     const letters = document.createElement("div");
     letters.className = "abcd-boxes";
     ["A","B","C","D"].forEach(function(ch){
-      const b=document.createElement("span"); b.textContent=ch; letters.appendChild(b);
+      const b=document.createElement("span"); const inner=document.createElement("i"); inner.textContent=ch; b.appendChild(inner); letters.appendChild(b);
     });
     box.appendChild(letters);
     box.appendChild(finalWordInput);
