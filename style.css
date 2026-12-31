@@ -1471,4 +1471,4 @@ h1 {
 .clue-badge{margin-right:.35em;font-weight:800}
 .word-letter{border:2px solid #c04343;padding:0 2px;background:rgba(255,255,255,.75)}
 .abcd-boxes{display:flex;gap:8px;margin:10px 0}
-.abcd-boxes span{width:44px;height:44px;border:2px solid #3c322d;background:#fff;color:#c04343;font-weight:800;padding:3px 0 0 5px;box-sizing:border-box}
+.abcd-boxes span{width:44px;height:44px;border:2px solid #3c322d;border-radius:50%;text-align:center;padding:8px 0 0;background:#fff;color:#c04343;font-weight:800;padding:3px 0 0 5px;box-sizing:border-box}
