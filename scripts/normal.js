@@ -46,6 +46,10 @@ window.PuzzleTypes = window.PuzzleTypes || {};
     resetHintTitles();
     showKeywordPanel(true);
 
+    if (puzzle.size <= 5) {
+      const cellSize = Math.min(96, Math.floor((Math.min(window.innerWidth, 560) - 32) / puzzle.size));
+      crossword.style.setProperty("--cell-size", cellSize + "px");
+    }
     crossword.style.gridTemplateColumns = `repeat(${puzzle.size}, var(--cell-size, 50px))`;
 
     puzzle.grid.forEach(function(row, rowIndex) {
